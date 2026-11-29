@@ -164,3 +164,17 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+# SMARTBIN VERCEL PRODUCTION SECURITY
+# Aktifkan DJANGO_PRODUCTION=true hanya pada environment Vercel.
+IS_PRODUCTION = os.getenv("DJANGO_PRODUCTION", "false").strip().lower() in (
+    "1", "true", "yes", "on"
+)
+
+SESSION_COOKIE_SECURE = IS_PRODUCTION
+CSRF_COOKIE_SECURE = IS_PRODUCTION
+
+# HTTPS redirect dan HSTS diatur setelah verifikasi proxy Vercel.
+SECURE_SSL_REDIRECT = False
+SECURE_HSTS_SECONDS = 0
