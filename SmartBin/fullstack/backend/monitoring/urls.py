@@ -4,9 +4,8 @@ from .bin_views import list_bins, bin_detail
 from .location_views import list_locations, location_detail
 from .views import health_check, latest_bin_monitoring, receive_monitoring
 
-from .clustering_views import clustering_predict
+from .clustering_daily_views import clustering_daily_preview
 
-from .clustering_history_views import clustering_from_history
 
 from .history_views import bin_history
 
@@ -25,8 +24,7 @@ urlpatterns = [
     path("clustering/overview/", clustering_overview, name="clustering-overview"),
     path("clustering/history-status/<str:bin_identifier>/", clustering_history_status, name="clustering-history-status"),
     path("clustering/readiness/", clustering_readiness, name="clustering-readiness"),
-    path("clustering/from-history/", clustering_from_history, name="clustering-from-history"),
-    path("clustering/predict/", clustering_predict, name="clustering-predict"),
+    path("clustering/daily-preview/", clustering_daily_preview, name="clustering-daily-preview"),
     path("bins/", list_bins, name="bin-list"),
     path("bins/latest/", latest_all_bins, name="latest-all-bins"),
     path("bins/<str:bin_identifier>/history/", bin_history, name="bin-history"),
