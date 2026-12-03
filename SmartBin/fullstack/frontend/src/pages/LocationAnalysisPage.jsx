@@ -335,14 +335,6 @@ function LocationAnalysisPage({
             )}
           </div>
         </div>
-
-        <p className="la-disclaimer">
-          Titik virtual menggunakan koordinat penempatan
-          simulasi. Sumber koordinat fisik masih perlu
-          diverifikasi melalui pengujian GPS perangkat.
-          Pembacaan sensor yang sudah lama tidak dianggap
-          sebagai kondisi real-time.
-        </p>
       </section>
     </div>
   );

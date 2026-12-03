@@ -172,3 +172,94 @@
     animation-duration: 1.5s;
   }
 }
+
+
+/* SMARTBIN ECO CAMPUS LOGIN - FINAL BACKGROUND */
+
+.smartbin-login-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  overflow: hidden;
+  background-color: #edf3e9;
+  background-image: url("/Eco-Smart Campus Walkway.png");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+}
+
+.smartbin-login-page .smartbin-login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 450px;
+  padding: 38px;
+  border: 1px solid rgba(255,255,255,0.75);
+  border-radius: 24px;
+  background: rgba(255,255,255,0.73);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  backdrop-filter: blur(18px) saturate(115%);
+  box-shadow:
+    0 22px 65px rgba(31,54,39,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.7);
+}
+
+.smartbin-login-heading h1 {
+  color: #18372b;
+}
+
+.smartbin-login-heading p {
+  color: #4e655a;
+}
+
+.smartbin-login-brand {
+  background: rgba(226,244,233,0.9);
+  color: #176646;
+}
+
+.smartbin-login-card label {
+  color: #284638;
+}
+
+.smartbin-login-card input {
+  min-height: 50px;
+  background: rgba(255,255,255,0.92);
+  border-color: #d2ddd5;
+  border-radius: 12px;
+}
+
+.smartbin-login-card input:focus {
+  border-color: #1f6f50;
+  box-shadow: 0 0 0 4px rgba(31,111,80,0.13);
+}
+
+.smartbin-login-card form button {
+  min-height: 50px;
+  background: linear-gradient(135deg,#1f6f50,#287b5b);
+  border-radius: 12px;
+}
+
+.smartbin-login-card form button:hover:not(:disabled) {
+  background: #195e43;
+}
+
+.smartbin-login-back {
+  color: #176646;
+}
+
+@media (max-width: 480px) {
+  .smartbin-login-page {
+    padding: 18px 14px;
+    background-position: center center;
+  }
+
+  .smartbin-login-page .smartbin-login-card {
+    padding: 28px 23px;
+    border-radius: 20px;
+  }
+}

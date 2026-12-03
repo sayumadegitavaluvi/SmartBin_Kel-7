@@ -1,3 +1,5 @@
+import { getAppMessage, safeFetch, getAuthMessage, safeJson } from './appMessages.js';
+
 import { supabase } from '../lib/supabase';
 
 const CLUSTERING_ENDPOINT = '/api/clustering/predict/';
@@ -36,7 +38,7 @@ export async function predictClustering(
     headers['X-CSRFToken'] = csrfToken;
   }
 
-  const response = await fetch(CLUSTERING_ENDPOINT, {
+  const response = await safeFetch(CLUSTERING_ENDPOINT, {
     method: 'POST',
     headers,
     credentials: 'same-origin',
@@ -56,8 +58,7 @@ export async function predictClustering(
 
   if (!response.ok) {
     throw new Error(
-      result?.detail ||
-      `Gagal memproses AI Clustering (HTTP ${response.status}).`
+      getAppMessage(response.status, 'clustering', result?.detail)
     );
   }
 
@@ -66,7 +67,7 @@ export async function predictClustering(
     result?.operasional_tervalidasi !== false ||
     !Array.isArray(result?.results)
   ) {
-    throw new Error('Format respons AI tidak sesuai.');
+    throw new Error('Hasil analisis belum dapat ditampilkan. Silakan coba kembali.');
   }
 
   return result;

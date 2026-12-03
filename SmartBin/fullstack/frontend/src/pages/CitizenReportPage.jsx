@@ -1,5 +1,10 @@
+import SmartBinSelect from '../components/SmartBinSelect';
 import { useEffect, useRef, useState } from 'react';
 import './CitizenReportPage.css';
+import {
+  submitCitizenReport,
+  trackCitizenReport,
+} from '../services/citizenReportService';
 
 const kategoriLaporan = [
   { value: 'sampah_penuh', label: 'Sampah penuh', role: 'Petugas' },
@@ -20,6 +25,19 @@ function CitizenReportPage({ bins = [] }) {
   const [fotoUrl, setFotoUrl] = useState('');
   const [kameraAktif, setKameraAktif] = useState(false);
   const [kameraError, setKameraError] = useState('');
+  const [fotoError, setFotoError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [submittedReport, setSubmittedReport] = useState(null);
+
+  const [trackingCode, setTrackingCode] = useState('');
+  const [trackingResult, setTrackingResult] = useState(null);
+  const [trackingError, setTrackingError] = useState('');
+  const [trackingBusy, setTrackingBusy] = useState(false);
+  const [copyMessage, setCopyMessage] = useState('');
+
+  const submittingRef = useRef(false);
+
   const videoRef = useRef(null);
   const streamRef = useRef(null);
 
@@ -30,6 +48,7 @@ function CitizenReportPage({ bins = [] }) {
   }
 
   async function bukaKamera() {
+    setFotoError('');
     setKameraError('');
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -116,15 +135,16 @@ function CitizenReportPage({ bins = [] }) {
     const file = event.target.files?.[0];
 
     if (!file) return;
+    setFotoError('');
 
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      window.alert('Gunakan foto JPG, PNG, atau WebP.');
+      setFotoError('Format foto tidak didukung. Gunakan foto JPG, PNG, atau WebP.');
       event.target.value = '';
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      window.alert('Ukuran foto maksimal 5 MB.');
+      setFotoError('Ukuran foto melebihi 5 MB. Silakan pilih foto yang lebih kecil.');
       event.target.value = '';
       return;
     }
@@ -133,12 +153,122 @@ function CitizenReportPage({ bins = [] }) {
   }
 
   function hapusFoto() {
+    setFotoError('');
     setFoto(null);
     const inputs = document.querySelectorAll(
       '.citizen-report input[type="file"]'
     );
     inputs.forEach((input) => { input.value = ''; });
   }
+
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+
+    if (submittingRef.current) return;
+
+    setSubmitError('');
+    setSubmittedReport(null);
+    setCopyMessage('');
+
+    const binId = Number(tong);
+
+    if (!Number.isSafeInteger(binId) || binId <= 0) {
+      setSubmitError('Silakan pilih tempat sampah.');
+      return;
+    }
+
+    if (!kategoriLaporan.some(item => item.value === kategori)) {
+      setSubmitError('Silakan pilih jenis masalah.');
+      return;
+    }
+
+    if (deskripsi.trim().length < 10 ||
+        deskripsi.trim().length > 1000) {
+      setSubmitError('Deskripsi harus terdiri dari 10–1000 karakter.');
+      return;
+    }
+
+    submittingRef.current = true;
+    setSending(true);
+
+    try {
+      const report = await submitCitizenReport({
+        id_tong: binId,
+        nama_pelapor: nama.trim() || null,
+        kategori,
+        deskripsi: deskripsi.trim(),
+      }, foto);
+
+      setSubmittedReport(report);
+      setTrackingCode(report.kode_pelacakan);
+      setTrackingResult(report);
+      setTrackingError('');
+
+      setNama('');
+      setTong('');
+      setKategori('');
+      setDeskripsi('');
+      hapusFoto();
+      tutupKamera();
+
+    } catch (error) {
+      setSubmitError(error.message);
+    } finally {
+      submittingRef.current = false;
+      setSending(false);
+    }
+  }
+
+  async function handleTracking(event) {
+    event.preventDefault();
+
+    if (trackingBusy) return;
+
+    setTrackingError('');
+    setTrackingResult(null);
+
+    const code = trackingCode.trim().toLowerCase();
+
+    const uuidPattern =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+    if (!uuidPattern.test(code)) {
+      setTrackingError('Masukkan kode pelacakan yang valid.');
+      return;
+    }
+
+    setTrackingBusy(true);
+
+    try {
+      const report = await trackCitizenReport(code);
+      setTrackingResult(report);
+    } catch (error) {
+      setTrackingError(error.message);
+    } finally {
+      setTrackingBusy(false);
+    }
+  }
+
+  async function copyTrackingCode() {
+    try {
+      await navigator.clipboard.writeText(
+        submittedReport.kode_pelacakan
+      );
+
+      setCopyMessage('Kode berhasil disalin.');
+    } catch {
+      setCopyMessage('Silakan salin kode secara manual.');
+    }
+  }
+
+  const statusLabels = {
+    menunggu: 'Menunggu Penanganan',
+    perlu_tinjauan: 'Perlu Tinjauan Admin',
+    diproses: 'Sedang Diproses',
+    selesai: 'Selesai',
+    ditolak: 'Ditolak',
+  };
 
   return (
     <section className="citizen-report">
@@ -153,7 +283,7 @@ function CitizenReportPage({ bins = [] }) {
 
       <form
         className="citizen-report-form"
-        onSubmit={(event) => event.preventDefault()}
+        onSubmit={handleSubmit}
       >
         <h2>Informasi Laporan</h2>
         <p className="cr-form-description">
@@ -170,38 +300,34 @@ function CitizenReportPage({ bins = [] }) {
         />
 
         <label htmlFor="cr-tong">Tempat sampah</label>
-        <select
-          id="cr-tong"
-          value={tong}
-          onChange={(event) => setTong(event.target.value)}
-        >
-          <option value="">Pilih tempat sampah</option>
-          {bins.map((bin) => (
-            <option key={bin.id_tong} value={bin.id_tong}>
-              {bin.kode_tong} - {bin.lokasi?.nama_lokasi || 'Lokasi belum tersedia'}
-            </option>
-          ))}
-        </select>
+        <SmartBinSelect
+            id="cr-tong"
+            value={tong}
+            onChange={setTong}
+            placeholder="Pilih tempat sampah"
+            options={bins.map((bin) => ({
+              value: String(bin.id_tong),
+              label: `${bin.kode_tong} - ${bin.lokasi?.nama_lokasi || 'Lokasi belum tersedia'}`,
+            }))}
+          />
 
         <label htmlFor="cr-kategori">Jenis masalah</label>
-        <select
-          id="cr-kategori"
-          value={kategori}
-          onChange={(event) => setKategori(event.target.value)}
-        >
-          <option value="">Pilih jenis masalah</option>
-          {kategoriLaporan.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
+        <SmartBinSelect
+            id="cr-kategori"
+            value={kategori}
+            onChange={setKategori}
+            placeholder="Pilih jenis masalah"
+            options={kategoriLaporan.map((item) => ({
+              value: item.value,
+              label: item.label,
+            }))}
+          />
 
         {pilihanKategori && (
           <div className="cr-role-info" role="status">
             <strong>Tujuan laporan: {pilihanKategori.role}</strong>
             <span>
-              Kategori ini direncanakan untuk ditangani oleh
+              Laporan kategori ini akan diteruskan atau ditinjau oleh
               tim {pilihanKategori.role}.
             </span>
           </div>
@@ -244,6 +370,12 @@ function CitizenReportPage({ bins = [] }) {
             />
           </div>
 
+          {fotoError && (
+            <p className="cr-camera-error" role="alert">
+              {fotoError}
+            </p>
+          )}
+
           {kameraError && (
             <p className="cr-camera-error" role="alert">{kameraError}</p>
           )}
@@ -281,14 +413,130 @@ function CitizenReportPage({ bins = [] }) {
           )}
         </div>
 
-        <p className="cr-development-note" role="status">
-          Formulir ini masih berupa kerangka Sprint 6.
-          Laporan dan foto belum dikirim atau disimpan.
+
+        {submitError && (
+          <p className="cr-submit-error" role="alert">
+            {submitError}
+          </p>
+        )}
+
+        <p className="cr-development-note">
+          Foto bersifat opsional dan akan dikompresi
+          secara otomatis sebelum dikirim.
         </p>
 
-        <button type="submit" disabled>
-          Kirim Laporan (Segera Hadir)
+        <button
+          type="submit"
+          className="cr-submit-button"
+          disabled={sending}
+        >
+          {sending ? 'Mengirim laporan...' : 'Kirim Laporan'}
         </button>
+
+      </form>
+
+      {submittedReport && (
+        <section className="cr-success-card" role="status">
+          <h2>Laporan Berhasil Dikirim</h2>
+
+          <p>
+            Terima kasih telah membantu menjaga kebersihan lingkungan.
+            Simpan kode berikut untuk melacak laporan Anda.
+          </p>
+
+          <code className="cr-tracking-code">
+            {submittedReport.kode_pelacakan}
+          </code>
+
+          <button
+            type="button"
+            className="cr-copy-button"
+            onClick={copyTrackingCode}
+          >
+            Salin Kode Pelacakan
+          </button>
+
+          {copyMessage && <p>{copyMessage}</p>}
+        </section>
+      )}
+
+      <form
+        className="citizen-report-form cr-tracking-form"
+        onSubmit={handleTracking}
+      >
+        <h2>Lacak Status Laporan</h2>
+
+        <p className="cr-form-description">
+          Masukkan kode pelacakan untuk mengetahui perkembangan laporan.
+        </p>
+
+        <label htmlFor="cr-tracking-code">
+          Kode Pelacakan
+        </label>
+
+        <input
+          id="cr-tracking-code"
+          value={trackingCode}
+          onChange={event => {
+            setTrackingCode(event.target.value);
+            setTrackingResult(null);
+          }}
+          placeholder="Masukkan kode pelacakan"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={36}
+        />
+
+        <button
+          type="submit"
+          className="cr-submit-button"
+          disabled={trackingBusy}
+        >
+          {trackingBusy ? 'Mencari laporan...' : 'Lacak Laporan'}
+        </button>
+
+        {trackingError && (
+          <p className="cr-submit-error" role="alert">
+            {trackingError}
+          </p>
+        )}
+
+        {trackingResult && (
+          <div className="cr-tracking-result" role="status">
+            <span
+              className={
+                'cr-status-badge cr-status-' + trackingResult.status
+              }
+            >
+              {statusLabels[trackingResult.status] ||
+                trackingResult.status}
+            </span>
+
+            <dl>
+              <dt>Jenis masalah</dt>
+              <dd>
+                {kategoriLaporan.find(
+                  item => item.value === trackingResult.kategori
+                )?.label || trackingResult.kategori}
+              </dd>
+
+              <dt>Waktu laporan</dt>
+              <dd>
+                {new Date(
+                  trackingResult.created_at
+                ).toLocaleString('id-ID')}
+              </dd>
+
+              <dt>Pembaruan terakhir</dt>
+              <dd>
+                {new Date(
+                  trackingResult.updated_at ||
+                  trackingResult.created_at
+                ).toLocaleString('id-ID')}
+              </dd>
+            </dl>
+          </div>
+        )}
       </form>
     </section>
   );

@@ -19,7 +19,56 @@ from .clustering_overview_views import clustering_overview
 from .auth_views import auth_me
 from .clustering_public_views import clustering_public_overview
 
+from .report_views import (
+    submit_citizen_report,
+    track_citizen_report,
+)
+
+from .report_internal_views import (
+    internal_report_list,
+    internal_report_detail,
+)
+
+from .report_internal_views import (
+    internal_report_status,
+    internal_report_review,
+)
+
+from .report_photo_views import internal_report_photo
+
 urlpatterns = [
+    path(
+        "reports/internal/<int:report_id>/photo/",
+        internal_report_photo,
+        name="report-internal-photo",
+    ),
+    path(
+        "reports/internal/<int:report_id>/status/",
+        internal_report_status,
+        name="report-internal-status",
+    ),
+    path(
+        "reports/internal/<int:report_id>/review/",
+        internal_report_review,
+        name="report-internal-review",
+    ),
+
+    path(
+        "reports/internal/<int:report_id>/",
+        internal_report_detail,
+        name="report-internal-detail",
+    ),
+    path(
+        "reports/internal/",
+        internal_report_list,
+        name="report-internal-list",
+    ),
+    path("reports/", submit_citizen_report, name="report-create"),
+    path(
+        "reports/track/<uuid:tracking_code>/",
+        track_citizen_report,
+        name="report-track",
+    ),
     path("auth/me/", auth_me, name="auth-me"),
     path("clustering/public-overview/", clustering_public_overview, name="clustering-public-overview"),
     path("clustering/overview/", clustering_overview, name="clustering-overview"),

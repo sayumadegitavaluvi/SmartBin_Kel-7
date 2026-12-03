@@ -393,3 +393,201 @@
     padding: 12px;
   }
 }
+
+
+/* SMARTBIN S7-25: REPORT LAYOUT REFINEMENT */
+
+.citizen-report {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 0 56px;
+}
+
+.citizen-report > header {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 22px;
+  padding: 28px 36px;
+  border-radius: 20px;
+}
+
+.citizen-report h1 {
+  font-size: clamp(26px, 2.5vw, 34px);
+  line-height: 1.2;
+}
+
+.citizen-report-eyebrow {
+  margin-bottom: 12px;
+}
+
+.citizen-report-form {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 32px 36px;
+  gap: 12px;
+  border-radius: 20px;
+}
+
+.citizen-report-form input,
+.citizen-report-form select,
+.citizen-report-form textarea {
+  max-width: 100%;
+  min-height: 46px;
+}
+
+.citizen-report-form textarea {
+  min-height: 120px;
+}
+
+.citizen-report-form .cr-form-description {
+  margin-bottom: 8px;
+}
+
+.cr-photo-section {
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .citizen-report {
+    padding: 18px 0 36px;
+  }
+
+  .citizen-report > header,
+  .citizen-report-form {
+    padding: 24px 20px;
+    border-radius: 17px;
+  }
+
+  .citizen-report h1 {
+    font-size: clamp(25px, 5vw, 30px);
+  }
+}
+
+@media (max-width: 480px) {
+  .citizen-report > header,
+  .citizen-report-form {
+    padding: 22px 16px;
+  }
+
+  .citizen-report-form {
+    gap: 10px;
+  }
+
+  .cr-photo-section {
+    padding: 16px;
+  }
+}
+
+
+/* SMARTBIN S7 — CITIZEN REPORT API */
+
+.citizen-report-form .cr-submit-button,
+.cr-copy-button {
+  padding: 13px 24px;
+  border: 0;
+  border-radius: 11px;
+  background: #087d55;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.citizen-report-form .cr-submit-button:hover,
+.cr-copy-button:hover {
+  background: #056341;
+}
+
+.citizen-report-form .cr-submit-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.citizen-report-form .cr-submit-error {
+  background: #fff1ed;
+  color: #a83e23;
+  border: 1px solid #efc4b4;
+}
+
+.cr-success-card {
+  margin: 24px 0;
+  padding: 28px;
+  border: 1px solid #bfe6d1;
+  border-radius: 18px;
+  background: #effaf3;
+  color: #176344;
+}
+
+.cr-tracking-code {
+  display: block;
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid #d4e3d9;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.cr-tracking-form {
+  margin-top: 24px;
+}
+
+.cr-tracking-result {
+  margin-top: 12px;
+  padding: 20px;
+  border: 1px solid #dce9df;
+  border-radius: 14px;
+  background: #f8fcf9;
+}
+
+.cr-tracking-result dt {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #60786b;
+}
+
+.cr-tracking-result dd {
+  margin: 4px 0;
+  font-weight: 600;
+}
+
+.cr-status-badge {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #fff1db;
+  color: #92621e;
+}
+
+.cr-status-diproses {
+  background: #e8effa;
+  color: #285aa0;
+}
+
+.cr-status-selesai {
+  background: #dff4e7;
+  color: #176344;
+}
+
+.cr-status-ditolak {
+  background: #fce8e6;
+  color: #a82f2f;
+}
+
+@media (max-width: 600px) {
+  .citizen-report-form .cr-submit-button,
+  .cr-copy-button {
+    width: 100%;
+  }
+
+  .cr-success-card {
+    padding: 20px;
+  }
+}

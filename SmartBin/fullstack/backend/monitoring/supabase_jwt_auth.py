@@ -1,3 +1,5 @@
+import ssl
+import certifi
 import os
 from functools import lru_cache
 from uuid import UUID
@@ -25,12 +27,7 @@ class SupabasePrincipal:
 
 @lru_cache(maxsize=2)
 def get_jwks_client(jwks_url):
-    return jwt.PyJWKClient(
-        jwks_url,
-        cache_jwk_set=True,
-        lifespan=300,
-        timeout=5,
-    )
+    return jwt.PyJWKClient(jwks_url, cache_jwk_set=True, lifespan=300, timeout=5, ssl_context=ssl.create_default_context(cafile=certifi.where()))
 
 
 def verify_supabase_token(token):

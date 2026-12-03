@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.vercel
+.env*
+
+# SMARTBIN Sprint 7 local backups
+/.sprint7-backup/

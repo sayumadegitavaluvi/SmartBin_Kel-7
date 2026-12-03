@@ -1,11 +1,13 @@
 import BinLocationMap from '../components/BinLocationMap';
 import SidebarMenuIcon from '../components/SidebarMenuIcon';
+import SmartBinUIIcon from '../components/SmartBinUIIcon';
 import ClusteringPanel from '../components/ClusteringPanel';
 import PublicClusteringSection from '../components/PublicClusteringSection';
 import MonitoringPage from './MonitoringPage';
 import HistoryPage from './HistoryPage';
 import ReportPage from './ReportPage';
 import CitizenReportPage from './CitizenReportPage';
+import InternalReportPage from './InternalReportPage';
 import LocationAnalysisPage from './LocationAnalysisPage';
 import { useEffect, useState } from 'react';
 import { getAllLatestBinsMonitoring } from '../services/monitoringService';
@@ -16,7 +18,7 @@ const menuItems = [
   { icon: '▤', label: 'Monitoring' },
   { icon: '▥', label: 'Riwayat Data' },
   { icon: '⌖', label: 'Analisis Lokasi' },
-  { icon: '▧', label: 'Laporan' },
+  { icon: '▧', label: 'Laporan Monitoring' },
   { icon: '!', label: 'Lapor Masalah' },
 ];
 
@@ -47,7 +49,73 @@ function formatTime(value) {
 }
 
 function Dashboard({ profile, onLogin, onLogout }) {
-  const [activeMenu, setActiveMenu] = useState('Dashboard');
+
+  const canHandleReports = [
+    'admin', 'petugas', 'pengelola'
+  ].includes(profile?.internal_role);
+
+  const role = profile?.internal_role;
+
+  const roleMenus = {
+    admin: [
+      'Dashboard',
+      'Monitoring',
+      'Riwayat Data',
+      'Analisis Lokasi',
+      'Laporan Monitoring',
+    ],
+    petugas: [
+      'Dashboard',
+      'Monitoring',
+      'Analisis Lokasi',
+    ],
+    pengelola: [
+      'Dashboard',
+      'Monitoring',
+      'Riwayat Data',
+      'Analisis Lokasi',
+      'Laporan Monitoring',
+    ],
+    publik: [
+      'Dashboard',
+      'Monitoring',
+      'Riwayat Data',
+      'Analisis Lokasi',
+      'Lapor Masalah',
+    ],
+  };
+
+  const allowedMenus = roleMenus[role] || roleMenus.publik;
+
+  const visibleMenuItems = [
+    ...menuItems.filter(item =>
+      allowedMenus.includes(item.label)
+    ),
+    ...(canHandleReports
+      ? [{ icon: '✓', label: 'Penanganan Laporan' }]
+      : []),
+  ];
+
+  const [requestedMenu, setActiveMenu] = useState(
+    () => window.location.hash === '#lapor'
+      ? 'Lapor Masalah'
+      : 'Dashboard'
+  );
+
+  useEffect(() => {
+    function handleReportNavigation() {
+      if (window.location.hash === '#lapor') {
+        setActiveMenu('Lapor Masalah');
+      }
+    }
+
+    window.addEventListener('hashchange', handleReportNavigation);
+    return () => window.removeEventListener('hashchange', handleReportNavigation);
+  }, []);
+  const activeMenu = visibleMenuItems.some(
+    item => item.label === requestedMenu
+  ) ? requestedMenu : 'Dashboard';
+
   const [showAllBins, setShowAllBins] = useState(false);
   const [showAiTesting, setShowAiTesting] = useState(false);
   const [bins, setBins] = useState([]);
@@ -110,7 +178,7 @@ function Dashboard({ profile, onLogin, onLogout }) {
     <div className="app-layout">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">♻</div>
+          <div className="brand-icon"><SmartBinUIIcon name="recycle" size={30} /></div>
           <div>
             <h2>SmartBin</h2>
             <span>IoT Monitoring System</span>
@@ -120,7 +188,7 @@ function Dashboard({ profile, onLogin, onLogout }) {
         <div className="sidebar-label">MENU UTAMA</div>
 
         <nav className="sidebar-nav" aria-label="Navigasi utama">
-          {menuItems.map((item) => (
+          {visibleMenuItems.map((item) => (
             <button
               key={item.label}
               type="button"
@@ -135,23 +203,18 @@ function Dashboard({ profile, onLogin, onLogout }) {
           ))}
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="sidebar-label">SISTEM</div>
-          <div className="sidebar-system">
-            SmartBin • Versi Pengembangan
-          </div>
-        </div>
       </aside>
 
       <nav className="mobile-bottom-nav" aria-label="Navigasi utama mobile">
-        {menuItems.map((item) => {
+        {visibleMenuItems.map((item) => {
           const shortLabels = {
             Dashboard: 'Beranda',
             Monitoring: 'Monitor',
             'Riwayat Data': 'Riwayat',
             'Analisis Lokasi': 'Lokasi',
-            Laporan: 'Laporan',
+            'Laporan Monitoring': 'Laporan',
             'Lapor Masalah': 'Lapor',
+            'Penanganan Laporan': 'Tangani',
           };
 
           return (
@@ -209,11 +272,13 @@ function Dashboard({ profile, onLogin, onLogout }) {
               {profile ? (
                 <button
                   type="button"
-                  className="auth-header-button"
+                  className="auth-header-button sb-logout-icon-button"
                   onClick={onLogout}
-                >
-                  Logout
-                </button>
+                title="Keluar dari akun"
+                    aria-label="Logout dari SmartBin"
+                  >
+                    <SmartBinUIIcon name="logout" size={20} />
+                  </button>
               ) : (
                 <button
                   type="button"
@@ -242,28 +307,28 @@ function Dashboard({ profile, onLogin, onLogout }) {
 
           <div className="stats-grid">
             <div className="stat-card">
-              <div className="stat-icon green">▤</div>
+              <div className="stat-icon green"><SmartBinUIIcon name="trash" /></div>
               <span className="stat-label">Total Tong</span>
               <strong>{loading ? '...' : bins.length}</strong>
               <small>Unit terdaftar di database</small>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon green-light">◉</div>
+              <div className="stat-icon green-light"><SmartBinUIIcon name="cpu" /></div>
               <span className="stat-label">Tong Fisik</span>
               <strong>{loading ? '...' : totalFisik}</strong>
               <small>Perangkat monitoring fisik</small>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon orange">▦</div>
+              <div className="stat-icon orange"><SmartBinUIIcon name="monitor" /></div>
               <span className="stat-label">Tong Virtual</span>
               <strong>{loading ? '...' : totalVirtual}</strong>
               <small>Titik monitoring simulasi</small>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon yellow">▥</div>
+              <div className="stat-icon yellow"><SmartBinUIIcon name="activity" /></div>
               <span className="stat-label">Data Monitoring</span>
               <strong>{loading ? '...' : totalMonitoring}</strong>
               <small>Tong yang memiliki pembacaan</small>
@@ -443,9 +508,24 @@ function Dashboard({ profile, onLogin, onLogout }) {
               </div>
             </div>
                       </>
+          ) : activeMenu === 'Penanganan Laporan' ? (
+
+            canHandleReports ? (
+              <InternalReportPage
+                key={profile.internal_role}
+                profile={profile}
+                bins={bins}
+              />
+            ) : (
+              <section className="panel">
+                <h2>Akses Internal</h2>
+                <p>Silakan login sebagai pengguna internal.</p>
+              </section>
+            )
+
           ) : activeMenu === 'Lapor Masalah' ? (
             <CitizenReportPage bins={bins} />
-          ) : activeMenu === 'Laporan' ? (
+          ) : activeMenu === 'Laporan Monitoring' ? (
             <ReportPage
               bins={bins}
               loading={loading}
