@@ -1002,3 +1002,134 @@ input:focus-visible {
   }
 
 }
+
+
+
+
+/* SMARTBIN S7 CLEAN DASHBOARD STACK */
+
+.smartbin-dashboard-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.smartbin-dashboard-stack > * {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.smartbin-dashboard-stack > .panel {
+  background: #ffffff;
+  border: 1px solid var(--sb-border);
+  border-radius: 20px;
+  box-shadow: var(--sb-shadow);
+}
+
+.smartbin-dashboard-stack > .panel::before {
+  display: none;
+}
+
+.smartbin-dashboard-stack > .ai-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.smartbin-dashboard-stack .monitoring-panel .bin-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.smartbin-dashboard-stack .monitoring-panel .bin-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.smartbin-dashboard-stack .monitoring-panel .progress-ring {
+  width: min(100%, 104px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+}
+
+.smartbin-dashboard-stack .monitoring-panel .progress-ring span {
+  font-size: clamp(13px, 1.3vw, 20px);
+}
+
+.smartbin-dashboard-stack .bin-card small {
+  overflow-wrap: anywhere;
+}
+
+.smartbin-dashboard-stack .daily-clustering-overview {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.smartbin-dashboard-stack .daily-donut-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.smartbin-dashboard-stack .daily-donut-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.smartbin-dashboard-stack .daily-donut-svg {
+  width: min(100%, 164px);
+  aspect-ratio: 1 / 1;
+}
+
+.smartbin-dashboard-stack > .daily-admin-section:empty {
+  display: none;
+}
+
+.smartbin-dashboard-stack > .daily-admin-section:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 1200px) {
+  .smartbin-dashboard-stack .monitoring-panel .bin-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .smartbin-dashboard-stack .monitoring-panel .bin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .smartbin-dashboard-stack {
+    gap: 16px;
+  }
+
+  .smartbin-dashboard-stack .daily-donut-grid,
+  .smartbin-dashboard-stack .daily-detail-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .smartbin-dashboard-stack > .monitoring-panel {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .smartbin-dashboard-stack .monitoring-panel .bin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

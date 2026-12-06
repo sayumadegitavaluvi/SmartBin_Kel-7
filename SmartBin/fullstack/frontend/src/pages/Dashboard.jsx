@@ -1,4 +1,3 @@
-import BinLocationMap from '../components/BinLocationMap';
 import SidebarMenuIcon from '../components/SidebarMenuIcon';
 import SmartBinUIIcon from '../components/SmartBinUIIcon';
 import ClusteringPanel from '../components/ClusteringPanel';
@@ -55,6 +54,7 @@ function Dashboard({ profile, onLogin, onLogout }) {
   ].includes(profile?.internal_role);
 
   const role = profile?.internal_role;
+  const canRunAiTesting = role === 'admin';
 
   const roleMenus = {
     admin: [
@@ -79,7 +79,6 @@ function Dashboard({ profile, onLogin, onLogout }) {
     publik: [
       'Dashboard',
       'Monitoring',
-      'Riwayat Data',
       'Analisis Lokasi',
       'Lapor Masalah',
     ],
@@ -118,6 +117,18 @@ function Dashboard({ profile, onLogin, onLogout }) {
 
   const [showAllBins, setShowAllBins] = useState(false);
   const [showAiTesting, setShowAiTesting] = useState(false);
+
+  const [previousCanRunAiTesting, setPreviousCanRunAiTesting] =
+    useState(canRunAiTesting);
+
+  if (previousCanRunAiTesting !== canRunAiTesting) {
+    setPreviousCanRunAiTesting(canRunAiTesting);
+
+    if (!canRunAiTesting) {
+      setShowAiTesting(false);
+    }
+  }
+
   const [bins, setBins] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -335,7 +346,7 @@ function Dashboard({ profile, onLogin, onLogout }) {
             </div>
           </div>
 
-          <div className="content-grid dashboard-sections">
+          <div className="smartbin-dashboard-stack">
             <section className="panel monitoring-panel">
               <div className="panel-heading">
                 <div>
@@ -454,24 +465,16 @@ function Dashboard({ profile, onLogin, onLogout }) {
               </p>
             </section>
 
-            <section className="panel map-panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Sebaran Lokasi Tong</h2>
-                  <p>Penempatan tong di lingkungan kampus</p>
-                </div>
-              </div>
+            <div className="ai-slot">
+  <PublicClusteringSection />
+</div>
 
-              <BinLocationMap bins={bins} />
 
-              <div className="location-footer">
-                <span>Lokasi monitoring terdaftar</span>
-                <strong>{bins.length} titik</strong>
-              </div>
-            </section>
-              <div className="ai-slot">
-                  <PublicClusteringSection />
-                <section className="ai-teaser">
+
+<div className="daily-admin-section">
+{canRunAiTesting && (
+                  <>
+                    <section className="ai-teaser">
                   <span className="ai-teaser-label">
                     MODE PENGUJIAN
                   </span>
@@ -499,13 +502,15 @@ function Dashboard({ profile, onLogin, onLogout }) {
                     aria-expanded={showAiTesting}
                   >
                     {showAiTesting
-                      ? 'Tutup Pengujian AI'
-                      : 'Buka Pengujian AI'}
+                      ? 'Tutup Pengelolaan AI'
+                      : 'Kelola Analisis AI'}
                   </button>
                 </section>
 
                 {showAiTesting && <ClusteringPanel />}
-              </div>
+                  </>
+                )}
+</div>
             </div>
                       </>
           ) : activeMenu === 'Penanganan Laporan' ? (

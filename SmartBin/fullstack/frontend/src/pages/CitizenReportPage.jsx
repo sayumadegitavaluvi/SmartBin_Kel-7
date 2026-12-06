@@ -22,7 +22,7 @@ function CitizenReportPage({ bins = [] }) {
   const [kategori, setKategori] = useState('');
   const [deskripsi, setDeskripsi] = useState('');
   const [foto, setFoto] = useState(null);
-  const [fotoUrl, setFotoUrl] = useState('');
+  const photoPreviewRef = useRef(null);
   const [kameraAktif, setKameraAktif] = useState(false);
   const [kameraError, setKameraError] = useState('');
   const [fotoError, setFotoError] = useState('');
@@ -64,7 +64,7 @@ function CitizenReportPage({ bins = [] }) {
 
       streamRef.current = stream;
       setKameraAktif(true);
-    } catch (error) {
+    } catch {
       setKameraError(
         'Kamera gagal dibuka. Periksa izin kamera browser dan perangkat.'
       );
@@ -120,15 +120,18 @@ function CitizenReportPage({ bins = [] }) {
   );
 
   useEffect(() => {
-    if (!foto) {
-      setFotoUrl('');
-      return;
-    }
+    const image = photoPreviewRef.current;
+
+    if (!foto || !image) return;
 
     const url = URL.createObjectURL(foto);
-    setFotoUrl(url);
 
-    return () => URL.revokeObjectURL(url);
+    image.src = url;
+
+    return () => {
+      image.removeAttribute('src');
+      URL.revokeObjectURL(url);
+    };
   }, [foto]);
 
   function handleFoto(event) {
@@ -400,9 +403,12 @@ function CitizenReportPage({ bins = [] }) {
             </div>
           )}
 
-          {foto && fotoUrl && (
+          {foto && (
             <div className="cr-photo-preview">
-              <img src={fotoUrl} alt="Pratinjau lampiran laporan warga" />
+              <img
+              ref={photoPreviewRef}
+              alt="Pratinjau lampiran laporan warga"
+            />
               <div>
                 <span>{foto.name}</span>
                 <button type="button" onClick={hapusFoto}>

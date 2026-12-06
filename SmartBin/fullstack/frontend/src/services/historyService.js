@@ -1,4 +1,4 @@
-import { getAppMessage, safeFetch, getAuthMessage, safeJson } from './appMessages.js';
+import { getAppMessage, safeFetch, safeJson } from './appMessages.js';
 
 import { supabase } from '../lib/supabase';
 

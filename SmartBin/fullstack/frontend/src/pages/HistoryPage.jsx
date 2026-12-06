@@ -3,6 +3,7 @@ import {
   getBinHistory,
   HistoryAccessError,
 } from '../services/historyService';
+import SmartBinSelect from '../components/SmartBinSelect';
 import './HistoryPage.css';
 
 function formatTime(value) {
@@ -135,23 +136,30 @@ function HistoryPage({ bins = [] }) {
           <div className="hp-field">
             <label htmlFor="hp-bin">Pilih tong sampah</label>
 
-            <select
+            <SmartBinSelect
               id="hp-bin"
               value={selectedCode}
-              onChange={(event) => changeBin(event.target.value)}
-            >
-              {bins.length === 0 && (
-                <option value="">Belum ada tong tersedia</option>
-              )}
-
-              {bins.map((bin) => (
-                <option key={bin.id_tong} value={bin.kode_tong}>
-                  {bin.kode_tong} — {bin.jenis_tong === 'fisik'
-                    ? 'Fisik'
-                    : 'Virtual'}
-                </option>
-              ))}
-            </select>
+              onChange={changeBin}
+              placeholder="Pilih tong sampah"
+              disabled={bins.length === 0}
+              options={
+                bins.length === 0
+                  ? [
+                      {
+                        value: '',
+                        label: 'Belum ada tong tersedia',
+                      },
+                    ]
+                  : bins.map((bin) => ({
+                      value: bin.kode_tong,
+                      label: `${bin.kode_tong} — ${
+                        bin.jenis_tong === 'fisik'
+                          ? 'Fisik'
+                          : 'Virtual'
+                      }`,
+                    }))
+              }
+            />
           </div>
 
           <button
@@ -211,7 +219,6 @@ function HistoryPage({ bins = [] }) {
                     <th scope="col">Jarak Sensor</th>
                     <th scope="col">Perangkat</th>
                     <th scope="col">Sumber</th>
-                    <th scope="col">Validitas</th>
                   </tr>
                 </thead>
 
@@ -236,15 +243,6 @@ function HistoryPage({ bins = [] }) {
                             ? 'Simulasi'
                             : row.sumber_data || '—'}
                       </td>
-                      <td>
-                        <span className="hp-validation">
-                          {row.validitas_sensor ===
-                          'belum_diverifikasi'
-                            ? 'Belum diverifikasi'
-                            : row.validitas_sensor ||
-                              'Tidak diketahui'}
-                        </span>
-                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -268,9 +266,9 @@ function HistoryPage({ bins = [] }) {
         )}
 
         <p className="hp-disclaimer">
-          Pembacaan 0% tidak otomatis berarti sensor valid.
-          Semua histori yang belum diverifikasi harus
-          diperlakukan sebagai data yang belum tervalidasi.
+          Data merupakan histori pembacaan yang tercatat dalam sistem.
+          Akurasi sensor fisik bergantung pada kalibrasi
+          dan kondisi perangkat di lapangan.
         </p>
       </section>
     </div>

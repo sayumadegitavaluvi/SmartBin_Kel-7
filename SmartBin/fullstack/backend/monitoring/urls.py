@@ -5,6 +5,14 @@ from .location_views import list_locations, location_detail
 from .views import health_check, latest_bin_monitoring, receive_monitoring
 
 from .clustering_daily_views import clustering_daily_preview
+from .clustering_daily_public_views import daily_public_clustering
+from .clustering_daily_admin_views import (
+    clustering_daily_save,
+    clustering_daily_publish,
+    clustering_daily_snapshot,
+    clustering_daily_history,
+)
+
 
 
 from .history_views import bin_history
@@ -36,6 +44,30 @@ from .report_internal_views import (
 from .report_photo_views import internal_report_photo
 
 urlpatterns = [
+    path(
+        "clustering/daily-history/",
+        clustering_daily_history,
+        name="clustering-daily-history",
+    ),
+
+    path(
+        "clustering/daily-snapshot/<int:run_id>/",
+        clustering_daily_snapshot,
+        name="clustering-daily-snapshot",
+    ),
+
+    path(
+        "clustering/daily-publish/",
+        clustering_daily_publish,
+        name="clustering-daily-publish",
+    ),
+
+    path(
+        "clustering/daily-save/",
+        clustering_daily_save,
+        name="clustering-daily-save",
+    ),
+
     path(
         "reports/internal/<int:report_id>/photo/",
         internal_report_photo,
@@ -74,6 +106,11 @@ urlpatterns = [
     path("clustering/history-status/<str:bin_identifier>/", clustering_history_status, name="clustering-history-status"),
     path("clustering/readiness/", clustering_readiness, name="clustering-readiness"),
     path("clustering/daily-preview/", clustering_daily_preview, name="clustering-daily-preview"),
+    path(
+        "clustering/daily-public/",
+        daily_public_clustering,
+        name="clustering-daily-public",
+    ),
     path("bins/", list_bins, name="bin-list"),
     path("bins/latest/", latest_all_bins, name="latest-all-bins"),
     path("bins/<str:bin_identifier>/history/", bin_history, name="bin-history"),

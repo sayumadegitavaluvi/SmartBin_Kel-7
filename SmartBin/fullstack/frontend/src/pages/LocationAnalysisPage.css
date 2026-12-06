@@ -333,3 +333,129 @@
     min-height: 360px;
   }
 }
+
+
+/* SMARTBIN S7: MOBILE MAP REFINEMENT */
+
+.la-page .sb-mobile-map-controls {
+  display: none;
+}
+
+.la-page .sb-map-popup .sb-popup-location {
+  overflow-wrap: anywhere;
+}
+
+.la-page .sb-map-popup .leaflet-popup-content {
+  box-sizing: content-box;
+}
+
+@media (max-width: 700px) {
+
+  .la-page .sb-mobile-map-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 8px 0 12px;
+    padding: 8px 10px;
+    background: #f4f8f5;
+    border: 1px solid #e0ebe3;
+    border-radius: 11px;
+  }
+
+  .la-page .sb-mobile-map-controls > span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #526e5d;
+  }
+
+  .la-page .sb-mobile-zoom-buttons {
+    display: flex;
+    gap: 7px;
+  }
+
+  .la-page .sb-mobile-zoom-buttons button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: 1px solid #c8ded0;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #174f3a;
+    font-size: 23px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .la-page .sb-mobile-zoom-buttons button:hover {
+    background: #e8f4ec;
+  }
+
+  .la-page .sb-mobile-zoom-buttons button:focus-visible {
+    outline: 3px solid #c8eadd;
+    outline-offset: 2px;
+  }
+
+  .la-page .sb-map-canvas .leaflet-control-zoom {
+    display: none;
+  }
+
+  .la-page .la-map-panel {
+    padding: 12px;
+  }
+
+  .la-page .sb-map-toolbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .la-page .sb-map-actions {
+    flex-wrap: wrap;
+  }
+
+  .la-page .sb-map-popup .leaflet-popup-content {
+    margin: 12px;
+    max-width: min(210px, calc(100vw - 150px));
+    line-height: 1.5;
+  }
+
+  .la-page .sb-map-popup .leaflet-popup-content-wrapper {
+    border-radius: 13px;
+  }
+
+  .la-page .sb-popup-heading {
+    gap: 8px;
+    padding-right: 10px;
+    flex-wrap: wrap;
+  }
+
+  .la-page .sb-popup-heading strong {
+    font-size: 13px;
+  }
+
+  .la-page .sb-popup-location {
+    font-size: 11px;
+  }
+
+  .la-page .sb-popup-percent {
+    font-size: 23px;
+  }
+
+  .la-page .sb-popup-footer {
+    font-size: 10px;
+  }
+
+  .la-page .la-map-panel .sb-map-canvas {
+    height: 360px;
+    min-height: 360px;
+  }
+
+  .la-page .la-map-panel .sb-map-shell.expanded .sb-map-canvas {
+    height: 480px;
+    min-height: 480px;
+  }
+
+}

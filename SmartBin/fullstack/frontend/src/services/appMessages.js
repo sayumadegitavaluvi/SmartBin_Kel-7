@@ -109,7 +109,8 @@ export async function safeFetch(path, options) {
     if (error?.name === 'AbortError') throw error;
 
     throw new Error(
-      'Sistem tidak dapat terhubung ke server. Periksa koneksi internet Anda, kemudian coba kembali.'
+      'Sistem tidak dapat terhubung ke server. Periksa koneksi internet Anda, kemudian coba kembali.',
+      { cause: error }
     );
   }
 }
@@ -120,6 +121,9 @@ export async function safeJson(response, context) {
   } catch (error) {
     if (error?.name === 'AbortError') throw error;
 
-    throw new Error(getAppMessage(503, context));
+    throw new Error(
+      getAppMessage(503, context),
+      { cause: error }
+    );
   }
 }

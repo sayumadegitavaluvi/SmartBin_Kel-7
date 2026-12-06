@@ -120,6 +120,9 @@ def clustering_daily_preview(request):
                 if row.get("profil_cluster") is not None
                 else None
             ),
+            "Rata_rata_Fill_Waktu": safe_number(
+                row.get("Rata_rata_Fill_Waktu")
+            ),
             "Total_Durasi_Valid_Jam": safe_number(
                 row.get("Total_Durasi_Valid_Jam")
             ),

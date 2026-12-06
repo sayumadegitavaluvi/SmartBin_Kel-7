@@ -163,7 +163,7 @@
 }
 
 .hp-table {
-  min-width: 880px;
+  min-width: 700px;
   width: 100%;
   border-collapse: collapse;
   text-align: left;
@@ -188,16 +188,6 @@
 .hp-fill {
   color: #087d50 !important;
   font-weight: 800;
-}
-
-.hp-validation {
-  display: inline-block;
-  padding: 6px 9px;
-  border-radius: 999px;
-  background: #fff0e0;
-  color: #a35e2c;
-  font-size: 11px;
-  white-space: nowrap;
 }
 
 .hp-pagination {

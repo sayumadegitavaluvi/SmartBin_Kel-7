@@ -10,6 +10,17 @@ export default function SmartBinSelect({
   disabled = false,
 }) {
   const [open, setOpen] = useState(false);
+
+  const [previousDisabled, setPreviousDisabled] =
+    useState(disabled);
+
+  if (previousDisabled !== disabled) {
+    setPreviousDisabled(disabled);
+
+    if (disabled) {
+      setOpen(false);
+    }
+  }
   const [placement, setPlacement] = useState('bottom');
   const [menuHeight, setMenuHeight] = useState(275);
 
@@ -142,10 +153,6 @@ export default function SmartBinSelect({
       menu.scrollTop += activeRect.bottom - menuRect.bottom;
     }
   }, [open, activeIndex, placement, menuHeight]);
-
-  useEffect(() => {
-    if (disabled) setOpen(false);
-  }, [disabled]);
 
   function toggle() {
     if (disabled || !hasOptions) return;

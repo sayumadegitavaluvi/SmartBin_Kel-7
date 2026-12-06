@@ -120,8 +120,36 @@ export default function InternalReportPage({
   }
 
   useEffect(() => {
-    loadReports(0);
-  }, [role]);
+    let active = true;
+
+    // Initial state already starts in loading mode.
+    // Dashboard remounts this page when the internal role changes.
+    getInternalReports(limit, 0)
+      .then((data) => {
+        if (!active) return;
+
+        setReports(data.results || []);
+        setHasMore(Boolean(data.has_more));
+        setOffset(0);
+        setError('');
+      })
+      .catch((err) => {
+        if (!active) return;
+
+        setReports([]);
+        setHasMore(false);
+        setError(err.message);
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [role, limit]);
 
   useEffect(() => {
     return () => {
@@ -334,6 +362,7 @@ export default function InternalReportPage({
         ) : visibleReports.length === 0 ? (
           <p>Belum ada laporan yang sesuai.</p>
         ) : (
+          <>
           <div className="ir-table-wrap">
             <table className="ir-table">
               <thead>
@@ -394,6 +423,86 @@ export default function InternalReportPage({
               </tbody>
             </table>
           </div>
+
+          <div className="ir-mobile-list">
+
+            {visibleReports.map(report => (
+
+              <article
+                className="ir-mobile-card"
+                key={report.id_laporan}
+              >
+
+                <div className="ir-mobile-card-header">
+
+                  <span className="ir-mobile-id">
+                    Laporan #{report.id_laporan}
+                  </span>
+
+                  <span className={`ir-status ${report.status}`}>
+                    {statuses[report.status]}
+                  </span>
+
+                </div>
+
+                <div className="ir-category-cell">
+
+                  <span className="ir-mobile-category">
+                    {categories[
+                      report.kategori_penanganan ||
+                      report.kategori
+                    ]}
+                  </span>
+
+                  {report.kategori_penanganan &&
+                    report.kategori_penanganan !== report.kategori && (
+
+                      <small>
+                        Kategori awal: {categories[report.kategori]}
+                      </small>
+
+                    )}
+
+                </div>
+
+                <div className="ir-mobile-field">
+
+                  <span>Tempat sampah</span>
+
+                  <strong>
+                    {binName(report.id_tong)}
+                  </strong>
+
+                </div>
+
+                <div className="ir-mobile-field">
+
+                  <span>Penanggung jawab</span>
+
+                  <strong>
+                    {roleLabels[report.assigned_role] ||
+                      (report.status === 'ditolak'
+                        ? 'Admin (Ditolak)'
+                        : 'Tinjauan Admin')}
+                  </strong>
+
+                </div>
+
+                <button
+                  type="button"
+                  className="ir-mobile-detail-button"
+                  disabled={busy}
+                  onClick={() => openReport(report.id_laporan)}
+                >
+                  Lihat Detail Laporan
+                </button>
+
+              </article>
+
+            ))}
+
+          </div>
+          </>
         )}
 
         <div className="ir-pagination">
