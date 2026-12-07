@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import CollectionConfirmation from '../components/CollectionConfirmation.jsx';
 import { getMonitoringFreshness } from '../utils/monitoringFreshness';
 import './MonitoringPage.css';
 
@@ -28,7 +29,7 @@ function formatTime(value) {
   })} WIB`;
 }
 
-function MonitoringPage({ bins, loading, error, nowMs }) {
+function MonitoringPage({ bins, loading, error, nowMs, role, userId }) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('semua');
 
@@ -217,6 +218,13 @@ function MonitoringPage({ bins, loading, error, nowMs }) {
                   <strong>{freshness.label}</strong>
                   <small>{freshness.description}</small>
                 </div>
+                <CollectionConfirmation
+                  bin={bin}
+                  role={role}
+                  userId={userId}
+                  nowMs={nowMs}
+                  disabled={loading || Boolean(error)}
+                />
               </article>
             );
           })}

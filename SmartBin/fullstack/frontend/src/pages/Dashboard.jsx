@@ -5,6 +5,7 @@ import PublicClusteringSection from '../components/PublicClusteringSection';
 import MonitoringPage from './MonitoringPage';
 import HomePage from './HomePage';
 import HistoryPage from './HistoryPage';
+import CollectionHistory from '../components/CollectionHistory.jsx';
 import ReportPage from './ReportPage';
 import CitizenReportPage from './CitizenReportPage';
 import InternalReportPage from './InternalReportPage';
@@ -18,6 +19,7 @@ const menuItems = [
   { icon: '▦', label: 'Dashboard' },
   { icon: '▤', label: 'Monitoring' },
   { icon: '▥', label: 'Riwayat Data' },
+  { icon: '▥', label: 'Riwayat Pengangkutan' },
   { icon: '⌖', label: 'Analisis Lokasi' },
   { icon: '▧', label: 'Laporan Monitoring' },
   { icon: '!', label: 'Lapor Masalah' },
@@ -56,6 +58,7 @@ const menuRoutes = {
   'Analisis Lokasi': '#lokasi',
   'Lapor Masalah': '#lapor',
   'Riwayat Data': '#riwayat',
+  'Riwayat Pengangkutan': '#riwayat-pengangkutan',
   'Laporan Monitoring': '#laporan-monitoring',
   'Penanganan Laporan': '#penanganan',
 };
@@ -74,18 +77,21 @@ function Dashboard({ route, profile, onLogin, onLogout }) {
       'Dashboard',
       'Monitoring',
       'Riwayat Data',
+      'Riwayat Pengangkutan',
       'Analisis Lokasi',
       'Laporan Monitoring',
     ],
     petugas: [
       'Dashboard',
       'Monitoring',
+      'Riwayat Pengangkutan',
       'Analisis Lokasi',
     ],
     pengelola: [
       'Dashboard',
       'Monitoring',
       'Riwayat Data',
+      'Riwayat Pengangkutan',
       'Analisis Lokasi',
       'Laporan Monitoring',
     ],
@@ -322,6 +328,7 @@ function Dashboard({ route, profile, onLogin, onLogout }) {
             Dashboard: profile ? 'Beranda' : 'Dashboard',
             Monitoring: 'Monitor',
             'Riwayat Data': 'Riwayat',
+            'Riwayat Pengangkutan': 'Angkut',
             'Analisis Lokasi': 'Lokasi',
             'Laporan Monitoring': 'Laporan',
             'Lapor Masalah': 'Lapor',
@@ -670,6 +677,13 @@ function Dashboard({ route, profile, onLogin, onLogout }) {
               error={error}
               nowMs={nowMs}
             />
+          ) : activeMenu === 'Riwayat Pengangkutan' ? (
+
+            <CollectionHistory
+              role={role}
+              userId={profile?.user_id}
+            />
+
           ) : activeMenu === 'Riwayat Data' ? (
             <HistoryPage bins={bins} />
           ) : activeMenu === 'Monitoring' ? (
@@ -678,6 +692,8 @@ function Dashboard({ route, profile, onLogin, onLogout }) {
               loading={loading}
               error={error}
               nowMs={nowMs}
+              role={role}
+              userId={profile?.user_id}
             />
           ) : activeMenu === 'Analisis Lokasi' ? (
             <LocationAnalysisPage

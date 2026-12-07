@@ -43,7 +43,25 @@ from .report_internal_views import (
 
 from .report_photo_views import internal_report_photo
 
+from .collection_views import (
+    collection_confirm,
+    collection_history,
+)
+
+
 urlpatterns = [
+    path(
+        "collections/confirm/",
+        collection_confirm,
+        name="collection-confirm",
+    ),
+
+    path(
+        "collections/history/",
+        collection_history,
+        name="collection-history",
+    ),
+
     path(
         "clustering/daily-history/",
         clustering_daily_history,

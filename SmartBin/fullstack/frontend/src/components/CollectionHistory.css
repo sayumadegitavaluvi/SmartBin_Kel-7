@@ -1,0 +1,330 @@
+/* SMARTBIN S7 - Collection History */
+
+.sb-history,
+.sb-history * {
+  box-sizing: border-box;
+}
+
+.sb-history {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  color: var(--sb-text, #173b2c);
+}
+
+.sb-history-hero {
+  display: grid;
+  gap: 10px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--sb-border, #e3ece6);
+  border-radius: 20px;
+  background: linear-gradient(
+    115deg,
+    #ffffff,
+    var(--sb-green-soft, #e6f5eb),
+    var(--sb-peach, #fff0e2)
+  );
+}
+
+.sb-history-eyebrow {
+  color: var(--sb-orange-deep, #c85c1f);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.sb-history-hero h1 {
+  margin: 0;
+  color: var(--sb-emerald, #006b49);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.sb-history-hero p,
+.sb-history-heading p {
+  margin: 0;
+  color: var(--sb-muted, #667a70);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.sb-history-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.sb-history-summary-card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--sb-border, #e3ece6);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: var(--sb-shadow);
+}
+
+.sb-history-summary-card > span {
+  color: var(--sb-muted, #667a70);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sb-history-summary-card > strong {
+  color: var(--sb-emerald, #006b49);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.sb-history-summary-card > .sb-history-scope {
+  font-size: 19px;
+}
+
+.sb-history-summary-card > small {
+  color: var(--sb-muted, #667a70);
+  font-size: 11px;
+}
+
+.sb-history-panel {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid var(--sb-border, #e3ece6);
+  border-radius: 18px;
+  box-shadow: var(--sb-shadow);
+}
+
+.sb-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.sb-history-heading h2 {
+  margin: 0 0 6px;
+  color: var(--sb-text, #173b2c);
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.sb-history-button {
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid var(--sb-forest-border, #d7e6dd);
+  border-radius: 9px;
+  background: var(--sb-forest-soft, #eaf4ef);
+  color: var(--sb-emerald, #006b49);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.sb-history-button:hover:not(:disabled) {
+  background: var(--sb-green-soft, #e6f5eb);
+  border-color: var(--sb-green, #12945f);
+}
+
+.sb-history-button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.sb-history-button:focus-visible {
+  outline: 2px solid var(--sb-emerald, #006b49);
+  outline-offset: 3px;
+}
+
+.sb-history-state {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 28px 16px;
+  border: 1px solid var(--sb-border, #e3ece6);
+  border-radius: 12px;
+  background: var(--sb-forest-background, #f4f8f5);
+  color: var(--sb-muted, #667a70);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.sb-history-state p {
+  margin: 0;
+  max-width: 540px;
+  overflow-wrap: anywhere;
+}
+
+.sb-history-state strong {
+  color: var(--sb-text, #173b2c);
+}
+
+.sb-history-error {
+  border-color: #ebc4bb;
+  background: #fff0ed;
+  color: #a23d2c;
+}
+
+.sb-history-error strong {
+  color: #a23d2c;
+}
+
+.sb-history-records {
+  display: grid;
+  gap: 14px;
+}
+
+.sb-history-record {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--sb-border, #e3ece6);
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+.sb-history-record-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sb-history-record-heading small {
+  color: var(--sb-muted, #667a70);
+  font-size: 11px;
+}
+
+.sb-history-record-heading h3 {
+  margin: 4px 0 0;
+  color: var(--sb-text, #173b2c);
+  font-size: 17px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.sb-history-status {
+  max-width: 100%;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--sb-forest-soft, #eaf4ef);
+  color: var(--sb-emerald, #006b49);
+  font-size: 11px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sb-history-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+}
+
+.sb-history-details > div {
+  min-width: 0;
+}
+
+.sb-history-details dt,
+.sb-history-note > span {
+  color: var(--sb-muted, #667a70);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.sb-history-details dd {
+  margin: 5px 0 0;
+  color: var(--sb-text, #173b2c);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.sb-history-actor {
+  grid-column: 1 / -1;
+}
+
+.sb-history-actor dd {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sb-history-note {
+  padding-top: 13px;
+  border-top: 1px solid var(--sb-border, #e3ece6);
+}
+
+.sb-history-note p {
+  margin: 6px 0 0;
+  color: var(--sb-text, #173b2c);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sb-history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sb-border, #e3ece6);
+}
+
+.sb-history-pagination > span {
+  color: var(--sb-muted, #667a70);
+  font-size: 12px;
+}
+
+.sb-history-pagination-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 700px) {
+  .sb-history {
+    gap: 16px;
+  }
+
+  .sb-history-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sb-history-panel {
+    padding: 15px;
+  }
+
+  .sb-history-record {
+    padding: 14px;
+  }
+
+  .sb-history-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sb-history-heading > button,
+  .sb-history-pagination-actions {
+    width: 100%;
+  }
+
+  .sb-history-pagination-actions > button {
+    flex: 1 1 110px;
+  }
+}

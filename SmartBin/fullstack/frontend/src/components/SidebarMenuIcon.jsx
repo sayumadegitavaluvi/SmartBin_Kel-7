@@ -21,6 +21,16 @@ function SidebarMenuIcon({ name }) {
       </>
     ),
 
+    'Riwayat Pengangkutan': (
+      <>
+        <rect x="3" y="5" width="12" height="11" rx="1.5" />
+        <path d="M15 9h4l3 4v3h-7" />
+        <circle cx="7.5" cy="18" r="2" />
+        <circle cx="18.5" cy="18" r="2" />
+        <path d="M9.5 18h7" />
+      </>
+    ),
+
     'Analisis Lokasi': (
       <>
         <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
