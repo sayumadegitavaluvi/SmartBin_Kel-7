@@ -134,7 +134,7 @@ function LoginPage({ onLoginSuccess, onBack }) {
           disabled={loading}
           className="smartbin-login-back"
         >
-          Kembali ke Dashboard Publik
+          Kembali ke Home
         </button>
       </section>
     </main>

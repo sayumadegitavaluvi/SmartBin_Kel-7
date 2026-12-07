@@ -1,22 +1,25 @@
-import BinLocationMap from '../components/BinLocationMap';
 import SidebarMenuIcon from '../components/SidebarMenuIcon';
+import SmartBinUIIcon from '../components/SmartBinUIIcon';
 import ClusteringPanel from '../components/ClusteringPanel';
 import PublicClusteringSection from '../components/PublicClusteringSection';
 import MonitoringPage from './MonitoringPage';
+import HomePage from './HomePage';
 import HistoryPage from './HistoryPage';
 import ReportPage from './ReportPage';
 import CitizenReportPage from './CitizenReportPage';
+import InternalReportPage from './InternalReportPage';
 import LocationAnalysisPage from './LocationAnalysisPage';
 import { useEffect, useState } from 'react';
 import { getAllLatestBinsMonitoring } from '../services/monitoringService';
 import { getMonitoringFreshness } from '../utils/monitoringFreshness';
 
 const menuItems = [
+  { icon: 'home', label: 'Home' },
   { icon: '▦', label: 'Dashboard' },
   { icon: '▤', label: 'Monitoring' },
   { icon: '▥', label: 'Riwayat Data' },
   { icon: '⌖', label: 'Analisis Lokasi' },
-  { icon: '▧', label: 'Laporan' },
+  { icon: '▧', label: 'Laporan Monitoring' },
   { icon: '!', label: 'Lapor Masalah' },
 ];
 
@@ -46,10 +49,155 @@ function formatTime(value) {
   })} WIB`;
 }
 
-function Dashboard({ profile, onLogin, onLogout }) {
-  const [activeMenu, setActiveMenu] = useState('Dashboard');
+const menuRoutes = {
+  Home: '#home',
+  Dashboard: '#dashboard',
+  Monitoring: '#monitoring',
+  'Analisis Lokasi': '#lokasi',
+  'Lapor Masalah': '#lapor',
+  'Riwayat Data': '#riwayat',
+  'Laporan Monitoring': '#laporan-monitoring',
+  'Penanganan Laporan': '#penanganan',
+};
+
+function Dashboard({ route, profile, onLogin, onLogout }) {
+
+  const canHandleReports = [
+    'admin', 'petugas', 'pengelola'
+  ].includes(profile?.internal_role);
+
+  const role = profile?.internal_role;
+  const canRunAiTesting = role === 'admin';
+
+  const roleMenus = {
+    admin: [
+      'Dashboard',
+      'Monitoring',
+      'Riwayat Data',
+      'Analisis Lokasi',
+      'Laporan Monitoring',
+    ],
+    petugas: [
+      'Dashboard',
+      'Monitoring',
+      'Analisis Lokasi',
+    ],
+    pengelola: [
+      'Dashboard',
+      'Monitoring',
+      'Riwayat Data',
+      'Analisis Lokasi',
+      'Laporan Monitoring',
+    ],
+    publik: [
+      'Home',
+      'Dashboard',
+      'Monitoring',
+      'Analisis Lokasi',
+      'Lapor Masalah',
+    ],
+  };
+
+  const allowedMenus = roleMenus[role] || roleMenus.publik;
+
+  const visibleMenuItems = [
+    ...menuItems.filter(item =>
+      allowedMenus.includes(item.label)
+    ),
+    ...(canHandleReports
+      ? [{ icon: '✓', label: 'Penanganan Laporan' }]
+      : []),
+  ];
+
+  const defaultMenu = canHandleReports
+    ? 'Dashboard'
+    : 'Home';
+
+  const requestedMenu = Object.keys(menuRoutes).find(
+    menu => menuRoutes[menu] === route
+  );
+
+  const activeMenu = visibleMenuItems.some(
+    item => item.label === requestedMenu
+  ) ? requestedMenu : defaultMenu;
+
+  const activeRoute = menuRoutes[activeMenu];
+
+  function setActiveMenu(menu) {
+    if (!visibleMenuItems.some(item => item.label === menu)) {
+      return;
+    }
+
+    const nextRoute = menuRoutes[menu];
+
+    if (nextRoute && window.location.hash !== nextRoute) {
+      window.location.assign(nextRoute);
+    }
+  }
+
+  useEffect(() => {
+    if (
+      window.location.hash === route
+      && route !== activeRoute
+    ) {
+      const nextUrl = new URL(window.location.href);
+
+      nextUrl.hash = activeRoute;
+
+      window.history.replaceState(
+        window.history.state,
+        '',
+        nextUrl
+      );
+
+      window.dispatchEvent(
+        new HashChangeEvent('hashchange')
+      );
+    }
+  }, [route, activeRoute]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      let element = document.querySelector(
+        '.dashboard-content'
+      );
+
+      while (element) {
+        const style = window.getComputedStyle(element);
+
+        if (/auto|scroll|overlay/.test(style.overflowY)) {
+          element.scrollTo({
+            top: 0,
+            behavior: 'instant',
+          });
+        }
+
+        element = element.parentElement;
+      }
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'instant',
+      });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [activeMenu]);
+
   const [showAllBins, setShowAllBins] = useState(false);
   const [showAiTesting, setShowAiTesting] = useState(false);
+
+  const [previousCanRunAiTesting, setPreviousCanRunAiTesting] =
+    useState(canRunAiTesting);
+
+  if (previousCanRunAiTesting !== canRunAiTesting) {
+    setPreviousCanRunAiTesting(canRunAiTesting);
+
+    if (!canRunAiTesting) {
+      setShowAiTesting(false);
+    }
+  }
+
   const [bins, setBins] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -110,7 +258,15 @@ function Dashboard({ profile, onLogin, onLogout }) {
     <div className="app-layout">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon">♻</div>
+          <div className="brand-icon">
+            <img
+              className="sb-brand-logo"
+              src="/smartbin-logo.webp"
+              alt=""
+              width={42}
+              height={42}
+            />
+          </div>
           <div>
             <h2>SmartBin</h2>
             <span>IoT Monitoring System</span>
@@ -120,7 +276,7 @@ function Dashboard({ profile, onLogin, onLogout }) {
         <div className="sidebar-label">MENU UTAMA</div>
 
         <nav className="sidebar-nav" aria-label="Navigasi utama">
-          {menuItems.map((item) => (
+          {visibleMenuItems.map((item) => (
             <button
               key={item.label}
               type="button"
@@ -129,29 +285,47 @@ function Dashboard({ profile, onLogin, onLogout }) {
               }`}
               onClick={() => setActiveMenu(item.label)}
             >
-              <span className="nav-icon"><SidebarMenuIcon name={item.label} /></span>
+              <span className="nav-icon">{item.label === 'Home' ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+                  <path d="M9 21v-8h6v8" />
+                </svg>
+              ) : (
+                <SidebarMenuIcon name={item.label} />
+              )}</span>
               {item.label}
             </button>
           ))}
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="sidebar-label">SISTEM</div>
-          <div className="sidebar-system">
-            SmartBin • Versi Pengembangan
-          </div>
-        </div>
       </aside>
 
-      <nav className="mobile-bottom-nav" aria-label="Navigasi utama mobile">
-        {menuItems.map((item) => {
+      <nav
+        className="mobile-bottom-nav"
+        aria-label="Navigasi utama mobile"
+        style={{
+          gridTemplateColumns:
+            `repeat(${visibleMenuItems.length}, minmax(0, 1fr))`,
+        }}
+      >
+        {visibleMenuItems.map((item) => {
           const shortLabels = {
-            Dashboard: 'Beranda',
+            Home: 'Home',
+            Dashboard: profile ? 'Beranda' : 'Dashboard',
             Monitoring: 'Monitor',
             'Riwayat Data': 'Riwayat',
             'Analisis Lokasi': 'Lokasi',
-            Laporan: 'Laporan',
+            'Laporan Monitoring': 'Laporan',
             'Lapor Masalah': 'Lapor',
+            'Penanganan Laporan': 'Tangani',
           };
 
           return (
@@ -167,7 +341,22 @@ function Dashboard({ profile, onLogin, onLogout }) {
               onClick={() => setActiveMenu(item.label)}
             >
               <span className="mobile-nav-icon">
+                {item.label === 'Home' ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+                  <path d="M9 21v-8h6v8" />
+                </svg>
+              ) : (
                 <SidebarMenuIcon name={item.label} />
+              )}
               </span>
               <span className="mobile-nav-label">
                 {shortLabels[item.label] || item.label}
@@ -179,7 +368,23 @@ function Dashboard({ profile, onLogin, onLogout }) {
 
       <div className="main-area">
         <div className="topbar">
-          <span>SmartBin / {activeMenu}</span>
+          <span className="sb-desktop-breadcrumb">
+            SmartBin / {activeMenu}
+          </span>
+
+          <div className="sb-mobile-brand">
+            <img
+              src="/smartbin-logo.webp"
+              alt=""
+              width={32}
+              height={32}
+            />
+
+            <div className="sb-mobile-brand-text">
+              <strong>SmartBin</strong>
+              <small>{activeMenu}</small>
+            </div>
+          </div>
 
           <div className="admin-profile">
               <span className="admin-avatar">
@@ -209,11 +414,13 @@ function Dashboard({ profile, onLogin, onLogout }) {
               {profile ? (
                 <button
                   type="button"
-                  className="auth-header-button"
+                  className="auth-header-button sb-logout-icon-button"
                   onClick={onLogout}
-                >
-                  Logout
-                </button>
+                title="Keluar dari akun"
+                    aria-label="Logout dari SmartBin"
+                  >
+                    <SmartBinUIIcon name="logout" size={20} />
+                  </button>
               ) : (
                 <button
                   type="button"
@@ -227,7 +434,9 @@ function Dashboard({ profile, onLogin, onLogout }) {
         </div>
 
         <main className="dashboard-content">
-          {activeMenu === 'Dashboard' ? (
+          {activeMenu === 'Home' ? (
+            <HomePage onNavigate={setActiveMenu} />
+          ) : activeMenu === 'Dashboard' ? (
             <>
           <div className="page-heading">
             <div>
@@ -242,35 +451,35 @@ function Dashboard({ profile, onLogin, onLogout }) {
 
           <div className="stats-grid">
             <div className="stat-card">
-              <div className="stat-icon green">▤</div>
+              <div className="stat-icon green"><SmartBinUIIcon name="trash" /></div>
               <span className="stat-label">Total Tong</span>
               <strong>{loading ? '...' : bins.length}</strong>
               <small>Unit terdaftar di database</small>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon green-light">◉</div>
+              <div className="stat-icon green-light"><SmartBinUIIcon name="cpu" /></div>
               <span className="stat-label">Tong Fisik</span>
               <strong>{loading ? '...' : totalFisik}</strong>
               <small>Perangkat monitoring fisik</small>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon orange">▦</div>
+              <div className="stat-icon orange"><SmartBinUIIcon name="monitor" /></div>
               <span className="stat-label">Tong Virtual</span>
               <strong>{loading ? '...' : totalVirtual}</strong>
               <small>Titik monitoring simulasi</small>
             </div>
 
             <div className="stat-card">
-              <div className="stat-icon yellow">▥</div>
+              <div className="stat-icon yellow"><SmartBinUIIcon name="activity" /></div>
               <span className="stat-label">Data Monitoring</span>
               <strong>{loading ? '...' : totalMonitoring}</strong>
               <small>Tong yang memiliki pembacaan</small>
             </div>
           </div>
 
-          <div className="content-grid dashboard-sections">
+          <div className="smartbin-dashboard-stack">
             <section className="panel monitoring-panel">
               <div className="panel-heading">
                 <div>
@@ -389,24 +598,16 @@ function Dashboard({ profile, onLogin, onLogout }) {
               </p>
             </section>
 
-            <section className="panel map-panel">
-              <div className="panel-heading">
-                <div>
-                  <h2>Sebaran Lokasi Tong</h2>
-                  <p>Penempatan tong di lingkungan kampus</p>
-                </div>
-              </div>
+            <div className="ai-slot">
+  <PublicClusteringSection />
+</div>
 
-              <BinLocationMap bins={bins} />
 
-              <div className="location-footer">
-                <span>Lokasi monitoring terdaftar</span>
-                <strong>{bins.length} titik</strong>
-              </div>
-            </section>
-              <div className="ai-slot">
-                  <PublicClusteringSection />
-                <section className="ai-teaser">
+
+<div className="daily-admin-section">
+{canRunAiTesting && (
+                  <>
+                    <section className="ai-teaser">
                   <span className="ai-teaser-label">
                     MODE PENGUJIAN
                   </span>
@@ -434,18 +635,35 @@ function Dashboard({ profile, onLogin, onLogout }) {
                     aria-expanded={showAiTesting}
                   >
                     {showAiTesting
-                      ? 'Tutup Pengujian AI'
-                      : 'Buka Pengujian AI'}
+                      ? 'Tutup Pengelolaan AI'
+                      : 'Kelola Analisis AI'}
                   </button>
                 </section>
 
                 {showAiTesting && <ClusteringPanel />}
-              </div>
+                  </>
+                )}
+</div>
             </div>
                       </>
+          ) : activeMenu === 'Penanganan Laporan' ? (
+
+            canHandleReports ? (
+              <InternalReportPage
+                key={profile.internal_role}
+                profile={profile}
+                bins={bins}
+              />
+            ) : (
+              <section className="panel">
+                <h2>Akses Internal</h2>
+                <p>Silakan login sebagai pengguna internal.</p>
+              </section>
+            )
+
           ) : activeMenu === 'Lapor Masalah' ? (
             <CitizenReportPage bins={bins} />
-          ) : activeMenu === 'Laporan' ? (
+          ) : activeMenu === 'Laporan Monitoring' ? (
             <ReportPage
               bins={bins}
               loading={loading}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getMonitoringFreshness } from '../utils/monitoringFreshness';
+import SmartBinSelect from '../components/SmartBinSelect';
 import './ReportPage.css';
 
 function formatPercent(value) {
@@ -223,15 +224,17 @@ function ReportPage({
               Jenis tong
             </label>
 
-            <select
+            <SmartBinSelect
               id="rp-type-filter"
               value={filter}
-              onChange={(event) => setFilter(event.target.value)}
-            >
-              <option value="semua">Semua</option>
-              <option value="fisik">Fisik</option>
-              <option value="virtual">Virtual</option>
-            </select>
+              onChange={setFilter}
+              placeholder="Pilih jenis tong"
+              options={[
+                { value: 'semua', label: 'Semua' },
+                { value: 'fisik', label: 'Fisik' },
+                { value: 'virtual', label: 'Virtual' },
+              ]}
+            />
           </div>
 
           <div className="rp-field">
@@ -239,16 +242,19 @@ function ReportPage({
               Urutkan
             </label>
 
-            <select
+            <SmartBinSelect
               id="rp-sort"
               value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
-            >
-              <option value="kode">Kode tong</option>
-              <option value="kepenuhan">
-                Kepenuhan tertinggi
-              </option>
-            </select>
+              onChange={setSortBy}
+              placeholder="Pilih urutan"
+              options={[
+                { value: 'kode', label: 'Kode tong' },
+                {
+                  value: 'kepenuhan',
+                  label: 'Kepenuhan tertinggi',
+                },
+              ]}
+            />
           </div>
         </div>
 

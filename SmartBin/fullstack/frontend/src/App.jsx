@@ -11,16 +11,17 @@ import {
 } from './services/authService';
 import './App.css';
 import './smartbin-theme.css';
+import './smartbin-mobile.css';
+import './smartbin-desktop.css';
 
 function getCurrentPage() {
-  return window.location.hash === '#login'
-    ? 'login'
-    : 'dashboard';
+  return window.location.hash;
 }
 
 function App() {
   const [page, setPage] = useState(getCurrentPage);
   const [profile, setProfile] = useState(null);
+  const [sessionReady, setSessionReady] = useState(false);
   const [toast, setToast] = useState(null);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
@@ -42,6 +43,7 @@ function App() {
 
   useEffect(() => {
     let active = true;
+    let sessionInvalidated = false;
 
     async function restoreSession() {
       try {
@@ -51,12 +53,16 @@ function App() {
 
         const userProfile = await getInternalProfile();
 
-        if (active) {
+        if (active && !sessionInvalidated) {
           setProfile(userProfile);
         }
       } catch {
         if (active) {
           setProfile(null);
+        }
+      } finally {
+        if (active) {
+          setSessionReady(true);
         }
       }
     }
@@ -66,6 +72,10 @@ function App() {
     const unsubscribe = subscribeAuthChanges(
       (event, session) => {
         if (!session) {
+          if (event === 'SIGNED_OUT') {
+            sessionInvalidated = true;
+          }
+
           setProfile(null);
         }
       }
@@ -85,12 +95,12 @@ function App() {
       type: 'success',
     });
     window.location.hash = '#dashboard';
-    setPage('dashboard');
+    setPage('#dashboard');
   }
 
   function handleOpenLogin() {
     window.location.hash = '#login';
-    setPage('login');
+    setPage('#login');
   }
 
   function handleLogout() {
@@ -114,8 +124,8 @@ function App() {
       setProfile(null);
       setLogoutOpen(false);
 
-      window.location.hash = '#dashboard';
-      setPage('dashboard');
+      window.location.hash = '#home';
+      setPage('#home');
 
       setToast({
         title: 'Logout Berhasil',
@@ -134,11 +144,29 @@ function App() {
   }
 
   function handleBack() {
-    window.location.hash = '#dashboard';
-    setPage('dashboard');
+    window.location.hash = '#home';
+    setPage('#home');
   }
 
-  if (page === 'login') {
+  if (!sessionReady) {
+    return (
+      <main
+        role="status"
+        aria-live="polite"
+        style={{
+          minHeight: '100svh',
+          display: 'grid',
+          placeItems: 'center',
+          background: '#f1f7f3',
+          color: '#176646',
+        }}
+      >
+        Memuat SmartBin...
+      </main>
+    );
+  }
+
+  if (page === '#login' && !profile) {
     return (
       <LoginPage
         onLoginSuccess={handleLoginSuccess}
@@ -150,6 +178,7 @@ function App() {
   return (
     <>
       <Dashboard
+        route={page}
         profile={profile}
         onLogin={handleOpenLogin}
         onLogout={handleLogout}

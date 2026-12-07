@@ -851,3 +851,39 @@
     margin-left: 4px;
   }
 }
+
+
+/* SMARTBIN UI REFINEMENT - ICON SYSTEM */
+
+.brand-icon svg,
+.stat-icon svg {
+  display: block;
+}
+
+.stat-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stat-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.admin-profile .sb-logout-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  padding: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.admin-profile .sb-logout-icon-button:focus-visible {
+  outline: 3px solid #b9e3cc;
+  outline-offset: 3px;
+}

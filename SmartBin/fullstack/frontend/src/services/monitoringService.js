@@ -1,5 +1,7 @@
+import { getAppMessage, safeFetch, safeJson } from './appMessages.js';
+
 export async function getLatestBinMonitoring(binIdentifier, signal) {
-  const response = await fetch(
+  const response = await safeFetch(
     `/api/bins/${encodeURIComponent(binIdentifier)}/latest/`,
     {
       method: 'GET',
@@ -11,15 +13,15 @@ export async function getLatestBinMonitoring(binIdentifier, signal) {
 
   if (!response.ok) {
     throw new Error(
-      `Gagal mengambil monitoring tong (HTTP ${response.status})`
+      getAppMessage(response.status, 'monitoring')
     );
   }
 
-  return response.json();
+  return safeJson(response, 'monitoring');
 }
 
 export async function getAllLatestBinsMonitoring(signal) {
-  const response = await fetch('/api/bins/latest/', {
+  const response = await safeFetch('/api/bins/latest/', {
     method: 'GET',
     headers: { Accept: 'application/json' },
     signal,
@@ -28,14 +30,14 @@ export async function getAllLatestBinsMonitoring(signal) {
 
   if (!response.ok) {
     throw new Error(
-      `Gagal mengambil monitoring seluruh tong (HTTP ${response.status})`
+      getAppMessage(response.status, 'monitoring')
     );
   }
 
-  const data = await response.json();
+  const data = await safeJson(response, 'monitoring');
 
   if (!Array.isArray(data.results)) {
-    throw new Error('Format data monitoring tidak sesuai.');
+    throw new Error('Data belum dapat ditampilkan. Silakan coba kembali nanti.');
   }
 
   return data.results;

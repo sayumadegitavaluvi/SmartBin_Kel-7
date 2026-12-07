@@ -1,8 +1,10 @@
+import { getAppMessage, safeFetch, safeJson } from './appMessages.js';
+
 const PUBLIC_CLUSTERING_ENDPOINT =
   '/api/clustering/public-overview/';
 
 export async function getPublicClusteringOverview(options = {}) {
-  const response = await fetch(PUBLIC_CLUSTERING_ENDPOINT, {
+  const response = await safeFetch(PUBLIC_CLUSTERING_ENDPOINT, {
     method: 'GET',
     headers: {
       Accept: 'application/json',
@@ -13,11 +15,11 @@ export async function getPublicClusteringOverview(options = {}) {
 
   if (!response.ok) {
     throw new Error(
-      `Gagal mengambil ringkasan clustering (HTTP ${response.status}).`
+      getAppMessage(response.status, 'publicClustering')
     );
   }
 
-  const data = await response.json();
+  const data = await safeJson(response, 'publicClustering');
 
   if (
     data?.mode !== 'ringkasan_publik' ||
@@ -25,7 +27,7 @@ export async function getPublicClusteringOverview(options = {}) {
     typeof data.jumlah_tong !== 'number'
   ) {
     throw new Error(
-      'Format respons clustering publik tidak sesuai.'
+      'Data belum dapat ditampilkan. Silakan coba kembali nanti.'
     );
   }
 

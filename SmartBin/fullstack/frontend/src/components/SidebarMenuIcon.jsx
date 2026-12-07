@@ -36,7 +36,16 @@ function SidebarMenuIcon({ name }) {
       </>
     ),
 
-    Laporan: (
+    'Penanganan Laporan': (
+      <>
+        <rect x="5" y="4" width="14" height="18" rx="2" />
+        <rect x="9" y="2" width="6" height="4" rx="1" />
+        <path d="m8 13 2.5 2.5L16 10" />
+        <path d="M8 19h8" />
+      </>
+    ),
+
+    'Laporan Monitoring': (
       <>
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
         <path d="M14 2v6h6" />

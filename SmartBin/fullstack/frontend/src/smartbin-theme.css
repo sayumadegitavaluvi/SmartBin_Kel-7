@@ -727,3 +727,512 @@ input:focus-visible {
     box-sizing: border-box;
   }
 }
+
+
+/* SMARTBIN DEEP FOREST EMERALD SPRINT 7 */
+
+:root {
+  --sb-forest-deep: #102f27;
+  --sb-forest-dark: #174f3a;
+  --sb-forest-primary: #1f6f50;
+  --sb-forest-hover: #2a7f5f;
+  --sb-forest-soft: #eaf4ef;
+  --sb-forest-border: #d7e6dd;
+  --sb-forest-background: #f4f8f5;
+  --sb-forest-text: #1d2b24;
+  --sb-forest-muted: #5f7468;
+  --sb-accent-orange: #e97b2c;
+}
+
+.app-layout .sidebar {
+  background: linear-gradient(
+    155deg,
+    #205d49 0%,
+    #28775a 55%,
+    #32906a 100%
+  );
+}
+
+.app-layout .main-area {
+  background: #f4f8f5;
+}
+
+.app-layout .stat-card {
+  border-color: #d7e6dd;
+  box-shadow: 0 8px 28px rgba(16, 47, 39, 0.055);
+}
+
+.app-layout .stat-card strong {
+  color: #174f3a;
+}
+
+.app-layout .stat-icon.green,
+.app-layout .stat-icon.green-light {
+  background: #eaf4ef;
+  color: #1f6f50;
+}
+
+.app-layout .nav-item.active {
+  background: #fff4e9;
+  color: #174f3a;
+}
+
+.app-layout .auth-header-button {
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.app-layout .auth-header-button:hover {
+  background: #2a7f5f;
+}
+
+.app-layout .sb-logout-icon-button {
+  background: #1f6f50;
+  color: white;
+}
+
+.app-layout .sb-logout-icon-button:hover {
+  background: #174f3a;
+}
+
+
+/* SMARTBIN SIDEBAR FINAL SPRINT 7 */
+
+/*
+ * Satu background untuk seluruh sidebar.
+ * Rasio gambar vertikal mendekati rasio sidebar desktop.
+ * Tidak menggunakan pseudo-element atau gambar berulang.
+ */
+
+.app-layout > .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  box-sizing: border-box;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  background-color: #28775a;
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(27, 83, 62, 0.97) 0%,
+      rgba(32, 95, 71, 0.94) 45%,
+      rgba(34, 104, 77, 0.83) 62%,
+      rgba(34, 104, 77, 0.18) 79%,
+      rgba(34, 104, 77, 0.00) 100%
+    ),
+    url("/smartbin-sidebar-campus.png");
+
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    rgba(255, 255, 255, 0.26)
+    transparent;
+}
+
+/* Jaga tulisan dan tombol navigasi tetap jelas */
+
+.app-layout > .sidebar .brand,
+.app-layout > .sidebar .sidebar-label,
+.app-layout > .sidebar .sidebar-nav {
+  position: relative;
+  z-index: 1;
+}
+
+.app-layout > .sidebar .nav-item {
+  color: #f4faf6;
+}
+
+.app-layout > .sidebar .nav-item.active {
+  background: #fff4e9;
+  color: #174f3a;
+}
+
+/*
+ * Pertahankan navigasi bawah bawaan aplikasi
+ * pada layar mobile.
+ */
+
+@media (max-width: 700px) {
+  .app-layout > .sidebar {
+    display: none !important;
+  }
+}
+
+
+/* SMARTBIN S7: FINAL SCROLL REFINEMENT */
+
+@media (min-width: 701px) {
+  .app-layout {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .app-layout > .sidebar {
+    position: relative;
+    top: auto;
+    align-self: stretch;
+    flex: 0 0 260px;
+    width: 260px;
+    min-width: 260px;
+    height: 100%;
+    padding: 30px 18px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .app-layout > .sidebar .sidebar-nav {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .app-layout > .sidebar .nav-item {
+    width: 100%;
+    white-space: normal;
+    flex-shrink: 0;
+  }
+
+  .app-layout > .sidebar .sidebar-label {
+    display: block;
+  }
+
+  .app-layout > .main-area {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    box-sizing: border-box;
+  }
+
+  .app-layout .dashboard-content {
+    width: 100%;
+    max-width: 1600px;
+    min-width: 0;
+    box-sizing: border-box;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-layout {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .mobile-bottom-nav {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* SMARTBIN S7: DESKTOP SCROLL FIX */
+
+@media (min-width: 701px) {
+
+  html:has(.app-layout),
+  body:has(.app-layout),
+  #root:has(.app-layout) {
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .app-layout {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: clip;
+  }
+
+  .app-layout > .sidebar {
+    position: relative;
+    top: 0;
+    flex: 0 0 260px;
+    width: 260px;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    box-sizing: border-box;
+    align-self: stretch;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .app-layout > .main-area {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+  }
+
+}
+
+
+
+
+/* SMARTBIN S7 CLEAN DASHBOARD STACK */
+
+.smartbin-dashboard-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.smartbin-dashboard-stack > * {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.smartbin-dashboard-stack > .panel {
+  background: #ffffff;
+  border: 1px solid var(--sb-border);
+  border-radius: 20px;
+  box-shadow: var(--sb-shadow);
+}
+
+.smartbin-dashboard-stack > .panel::before {
+  display: none;
+}
+
+.smartbin-dashboard-stack > .ai-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.smartbin-dashboard-stack .monitoring-panel .bin-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.smartbin-dashboard-stack .monitoring-panel .bin-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.smartbin-dashboard-stack .monitoring-panel .progress-ring {
+  width: min(100%, 104px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+}
+
+.smartbin-dashboard-stack .monitoring-panel .progress-ring span {
+  font-size: clamp(13px, 1.3vw, 20px);
+}
+
+.smartbin-dashboard-stack .bin-card small {
+  overflow-wrap: anywhere;
+}
+
+.smartbin-dashboard-stack .daily-clustering-overview {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.smartbin-dashboard-stack .daily-donut-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.smartbin-dashboard-stack .daily-donut-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.smartbin-dashboard-stack .daily-donut-svg {
+  width: min(100%, 164px);
+  aspect-ratio: 1 / 1;
+}
+
+.smartbin-dashboard-stack > .daily-admin-section:empty {
+  display: none;
+}
+
+.smartbin-dashboard-stack > .daily-admin-section:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 1200px) {
+  .smartbin-dashboard-stack .monitoring-panel .bin-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .smartbin-dashboard-stack .monitoring-panel .bin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .smartbin-dashboard-stack {
+    gap: 16px;
+  }
+
+  .smartbin-dashboard-stack .daily-donut-grid,
+  .smartbin-dashboard-stack .daily-detail-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .smartbin-dashboard-stack > .monitoring-panel {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .smartbin-dashboard-stack .monitoring-panel .bin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* SMARTBIN S7 - RESPONSIVE BRAND IDENTITY */
+
+.sidebar .brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+}
+
+.sidebar .brand-icon .sb-brand-logo {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.sb-mobile-brand {
+  display: none;
+}
+
+@media (max-width: 768px) {
+
+  .app-layout .topbar > .sb-desktop-breadcrumb {
+    display: none;
+  }
+
+  .app-layout .topbar .sb-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sb-mobile-brand > img {
+    display: block;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+
+  .sb-mobile-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+  }
+
+  .sb-mobile-brand-text strong {
+    color: #00593e;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
+
+  .sb-mobile-brand-text small {
+    color: #64776b;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 380px) {
+
+  .app-layout .topbar .sb-mobile-brand {
+    gap: 4px;
+  }
+
+  .sb-mobile-brand > img {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+  }
+
+  .sb-mobile-brand-text strong {
+    font-size: 13px;
+  }
+}
+
+
+/* SMARTBIN S7 - PUBLIC HOME NAVIGATION */
+
+@media (max-width: 700px) {
+
+  .mobile-bottom-nav .mobile-nav-item {
+    min-width: 0;
+  }
+
+  .mobile-bottom-nav .mobile-nav-label {
+    max-width: 100%;
+    text-align: center;
+  }
+}

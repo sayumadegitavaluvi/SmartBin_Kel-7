@@ -1,3 +1,5 @@
+import { getAppMessage, safeFetch, getAuthMessage, safeJson } from './appMessages.js';
+
 import { supabase } from "../lib/supabase";
 
 export async function loginInternal(email, password) {
@@ -7,7 +9,7 @@ export async function loginInternal(email, password) {
   });
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(getAuthMessage(error, "login"));
   }
 
   return data;
@@ -17,7 +19,7 @@ export async function logoutInternal() {
   const { error } = await supabase.auth.signOut();
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(getAuthMessage(error, "logout"));
   }
 
   return true;
@@ -27,7 +29,7 @@ export async function getInternalSession() {
   const { data, error } = await supabase.auth.getSession();
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(getAuthMessage(error, "session"));
   }
 
   return data.session;
@@ -47,7 +49,7 @@ export async function getInternalProfile() {
   const { data, error } = await supabase.auth.getSession();
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(getAuthMessage(error, "session"));
   }
 
   const token = data.session?.access_token;
@@ -56,7 +58,7 @@ export async function getInternalProfile() {
     throw new Error("Pengguna belum login.");
   }
 
-  const response = await fetch("/api/auth/me/", {
+  const response = await safeFetch("/api/auth/me/", {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -74,11 +76,9 @@ export async function getInternalProfile() {
     }
 
     throw new Error(
-      detail
-        ? `Verifikasi pengguna gagal (HTTP ${response.status}): ${detail}`
-        : `Verifikasi pengguna gagal (HTTP ${response.status}).`
+      getAppMessage(response.status, "auth", detail)
     );
   }
 
-  return response.json();
+  return safeJson(response, "auth");
 }

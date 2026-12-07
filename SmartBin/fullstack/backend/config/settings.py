@@ -25,6 +25,7 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv(BASE_DIR / ".env")
+load_dotenv(BASE_DIR / ".env.local", override=False)
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
@@ -175,6 +176,35 @@ IS_PRODUCTION = os.getenv("DJANGO_PRODUCTION", "false").strip().lower() in (
 SESSION_COOKIE_SECURE = IS_PRODUCTION
 CSRF_COOKIE_SECURE = IS_PRODUCTION
 
-# HTTPS redirect dan HSTS diatur setelah verifikasi proxy Vercel.
+# Production HTTPS security.
+# HTTPS redirect is handled by the Vercel edge.
+# Proxy trust must be enabled only after deployment verification.
+
+TRUST_VERIFIED_PROXY = (
+    IS_PRODUCTION
+    and os.getenv(
+        "DJANGO_TRUST_VERIFIED_PROXY", "false"
+    ).strip().lower() in ("1", "true", "yes", "on")
+)
+
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https")
+    if TRUST_VERIFIED_PROXY else None
+)
+
 SECURE_SSL_REDIRECT = False
-SECURE_HSTS_SECONDS = 0
+
+SECURE_HSTS_SECONDS = (
+    300
+    if TRUST_VERIFIED_PROXY else 0
+)
+
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
+
+if IS_PRODUCTION:
+    DEBUG = False

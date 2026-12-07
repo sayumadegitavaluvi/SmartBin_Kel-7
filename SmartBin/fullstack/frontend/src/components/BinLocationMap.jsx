@@ -188,6 +188,20 @@ function BinLocationMap({ bins = [] }) {
     (bin) => bin.jenis_tong === 'virtual'
   ).length;
 
+  function changeMapZoom(direction) {
+
+    const map = mapRef.current;
+
+    if (!map) return;
+
+    if (direction === 1) {
+      map.zoomIn();
+    } else {
+      map.zoomOut();
+    }
+
+  }
+
   function focusAllMarkers() {
     const map = mapRef.current;
 
@@ -237,6 +251,36 @@ function BinLocationMap({ bins = [] }) {
         </div>
       </div>
 
+      <div
+        className="sb-mobile-map-controls"
+        role="group"
+        aria-label="Kontrol zoom peta"
+      >
+
+        <span>Zoom peta</span>
+
+        <div className="sb-mobile-zoom-buttons">
+
+          <button
+            type="button"
+            aria-label="Perkecil zoom peta"
+            onClick={() => changeMapZoom(-1)}
+          >
+            −
+          </button>
+
+          <button
+            type="button"
+            aria-label="Perbesar zoom peta"
+            onClick={() => changeMapZoom(1)}
+          >
+            +
+          </button>
+
+        </div>
+
+      </div>
+
       <MapContainer
         center={DEFAULT_CENTER}
         zoom={16}
@@ -282,9 +326,11 @@ function BinLocationMap({ bins = [] }) {
 
               <Popup
                 className="sb-map-popup"
-                minWidth={190}
+                minWidth={150}
                 maxWidth={230}
+                maxHeight={240}
                 autoPan={true}
+                autoPanPadding={[12, 12]}
               >
                 <div className="sb-popup-content">
                   <div className="sb-popup-heading">

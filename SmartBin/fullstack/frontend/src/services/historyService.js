@@ -1,3 +1,5 @@
+import { getAppMessage, safeFetch, safeJson } from './appMessages.js';
+
 import { supabase } from '../lib/supabase';
 
 export class HistoryAccessError extends Error {
@@ -27,7 +29,7 @@ export async function getBinHistory(
 
   const token = sessionData.session?.access_token;
 
-  const response = await fetch(url, {
+  const response = await safeFetch(url, {
     method: 'GET',
     headers: {
       Accept: 'application/json',
@@ -43,18 +45,18 @@ export async function getBinHistory(
 
   if (!response.ok) {
     throw new Error(
-      `Gagal mengambil histori (HTTP ${response.status}).`
+      getAppMessage(response.status, 'history')
     );
   }
 
-  const data = await response.json();
+  const data = await safeJson(response, 'history');
 
   if (
     !data ||
     !Array.isArray(data.results) ||
     typeof data.has_more !== 'boolean'
   ) {
-    throw new Error('Format respons histori tidak sesuai.');
+    throw new Error('Data belum dapat ditampilkan. Silakan coba kembali nanti.');
   }
 
   return data;

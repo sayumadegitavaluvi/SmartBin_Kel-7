@@ -7,3 +7,6 @@ __pycache__/
 db.sqlite3
 .vercel
 .env*
+
+# SMARTBIN Sprint 7 local backups
+/sql/*.before-*.sql
