@@ -67,8 +67,11 @@ function MonitoringPage({ bins, loading, error, nowMs }) {
           </p>
         </div>
         <div className="m-page-hero-deco" aria-hidden="true">
-          <span>✦</span>
-          <span>♻</span>
+          <img
+            src="/smartbin-monitoring-illustration.webp"
+            alt=""
+            decoding="async"
+          />
         </div>
       </header>
 

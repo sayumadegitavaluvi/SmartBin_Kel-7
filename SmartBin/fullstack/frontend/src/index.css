@@ -1,6 +1,6 @@
 
 :root {
-  font-family: Inter, Arial, sans-serif;
+  font-family: "Geist Variable", Arial, sans-serif;
   color: #172b36;
   background: #f7f9f7;
   font-synthesis: none;
@@ -19,10 +19,36 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
 a {
   color: inherit;
+}
+
+
+/* SMARTBIN S7 - PROFESSIONAL TYPOGRAPHY */
+
+:root {
+  font-weight: 400;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: normal;
+}
+
+button {
+  letter-spacing: normal;
+}
+
+.stat-card strong,
+.progress-ring span,
+.sb-popup-percent,
+table {
+  font-variant-numeric: tabular-nums;
 }

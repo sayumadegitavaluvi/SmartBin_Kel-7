@@ -1,0 +1,417 @@
+/* SMARTBIN S7 - UNIFIED MOBILE DESIGN SYSTEM */
+
+@media (max-width: 700px),
+       (orientation: landscape)
+       and (max-height: 500px)
+       and (pointer: coarse) {
+
+  .app-layout {
+    --sb-mobile-bg: #f1f7f3;
+    --sb-mobile-surface: #ffffff;
+    --sb-mobile-heading: #07583d;
+    --sb-mobile-muted: #596f63;
+    --sb-mobile-accent: #b65c26;
+    --sb-mobile-border: #dce8df;
+
+    --sb-mobile-gradient: linear-gradient(
+      115deg,
+      #ffffff 0%,
+      #eaf5ed 62%,
+      #faf1e5 100%
+    );
+
+    --sb-mobile-banner-radius: 18px;
+    --sb-mobile-card-radius: 16px;
+    --sb-mobile-padding: 20px;
+    --sb-mobile-gap: 16px;
+    --sb-mobile-shadow:
+      0 5px 18px rgba(16, 47, 39, 0.045);
+  }
+
+  /* CONSISTENT PAGE BACKGROUND */
+
+  .app-layout .main-area {
+    background: var(--sb-mobile-bg);
+  }
+
+  .app-layout .dashboard-content {
+    padding-top: 22px;
+    padding-inline: 16px;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* CONSISTENT PAGE SPACING */
+
+  .dashboard-content :is(
+    .sb-home-page,
+    .m-page,
+    .la-page,
+    .citizen-report,
+    .hp-page,
+    .rp-page,
+    .ir-page
+  ) {
+    gap: var(--sb-mobile-gap);
+    min-width: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  /* SHARED BANNER APPEARANCE */
+
+  .dashboard-content :is(
+    .sb-home-hero,
+    .m-page-hero,
+    .la-hero,
+    .hp-hero,
+    .rp-hero,
+    .ir-hero,
+    .citizen-report > header
+  ) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    border: 1px solid var(--sb-mobile-border);
+    border-radius: var(--sb-mobile-banner-radius);
+    background: var(--sb-mobile-gradient);
+    box-shadow: none;
+  }
+
+  .dashboard-content :is(
+    .m-page-hero,
+    .la-hero,
+    .hp-hero,
+    .rp-hero,
+    .ir-hero,
+    .citizen-report > header
+  ) {
+    padding: var(--sb-mobile-padding);
+  }
+
+  /* DASHBOARD HEADER HARMONIZATION */
+
+  .app-layout .dashboard-content .page-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    margin: 0 0 var(--sb-mobile-gap);
+    padding: var(--sb-mobile-padding);
+
+    background:
+      var(--sb-mobile-gradient) !important;
+
+    border:
+      1px solid var(--sb-mobile-border) !important;
+
+    border-radius:
+      var(--sb-mobile-banner-radius) !important;
+
+    box-shadow: none !important;
+  }
+
+  .dashboard-content .page-heading::before {
+    display: none;
+  }
+
+  .dashboard-content .page-heading .demo-badge {
+    font-size: 11px;
+    padding: 7px 12px;
+    margin: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  /* CONSISTENT BANNER TYPOGRAPHY */
+
+  .dashboard-content :is(
+    .sb-home-hero,
+    .page-heading,
+    .m-page-hero,
+    .la-hero,
+    .hp-hero,
+    .rp-hero,
+    .ir-hero,
+    .citizen-report > header
+  ) h1 {
+    color: var(--sb-mobile-heading);
+    font-size: clamp(24px, 6.1vw, 28px);
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    margin: 12px 0 10px;
+    overflow-wrap: break-word;
+  }
+
+  .dashboard-content :is(
+    .sb-home-hero-content,
+    .page-heading,
+    .m-page-hero,
+    .la-hero,
+    .hp-hero,
+    .rp-hero,
+    .ir-hero
+  ) p,
+  .dashboard-content
+  .citizen-report > header > p:last-child {
+    color: var(--sb-mobile-muted);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .dashboard-content :is(
+    .sb-home-eyebrow,
+    .eyebrow,
+    .m-page-eyebrow,
+    .la-eyebrow,
+    .hp-eyebrow,
+    .rp-eyebrow,
+    .citizen-report-eyebrow,
+    .ir-hero > span
+  ) {
+    display: inline-block;
+    color: var(--sb-mobile-accent);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.15px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* HOME: PRESERVE EXISTING ILLUSTRATION */
+
+  .dashboard-content .sb-home-hero-content {
+    padding: 20px 20px 8px;
+  }
+
+  .dashboard-content .sb-home-hero-content p {
+    margin-bottom: 16px;
+  }
+
+  .dashboard-content .sb-home-hero-image {
+    height: auto;
+    min-height: 0;
+  }
+
+  .dashboard-content .sb-home-hero-image img {
+    height: auto;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  .dashboard-content .sb-home-actions
+  .sb-home-button {
+    min-height: 44px;
+  }
+
+  /* MONITORING: COMPACT ILLUSTRATION */
+
+  .dashboard-content .m-page-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .dashboard-content .m-page-hero-deco {
+    justify-content: center;
+  }
+
+  .dashboard-content .m-page-hero-deco img {
+    width: 100%;
+    max-width: 150px;
+    height: auto;
+    max-height: 125px;
+    object-fit: contain;
+  }
+
+  /* LOCATION: REMOVE OVERLAPPING DECORATION */
+
+  .dashboard-content .la-hero-decoration {
+    display: none;
+  }
+
+  /* CONSISTENT STATISTIC GRID */
+
+  .dashboard-content :is(
+    .stats-grid,
+    .m-summary,
+    .la-stats,
+    .rp-stats,
+    .ir-stats
+  ) {
+    display: grid;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .dashboard-content .stats-grid {
+    margin-bottom: var(--sb-mobile-gap);
+  }
+
+  /* MONITORING HAS THREE STATISTIC CARDS */
+
+  .dashboard-content .m-summary-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* SHARED STATISTIC CARD APPEARANCE */
+
+  .app-layout .dashboard-content :is(
+    .stat-card,
+    .m-summary-card,
+    .la-stats > div,
+    .rp-stat,
+    .ir-stat
+  ) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px;
+    background: var(--sb-mobile-surface);
+    border: 1px solid var(--sb-mobile-border);
+    border-radius: var(--sb-mobile-card-radius);
+    box-shadow: var(--sb-mobile-shadow);
+    overflow-wrap: break-word;
+  }
+
+  .dashboard-content .stat-card::after {
+    display: none;
+  }
+
+  .dashboard-content .stat-card .stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+
+  .dashboard-content .stat-card .stat-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .dashboard-content :is(
+    .stat-card > .stat-label,
+    .m-summary-card > span,
+    .la-stats > div > span,
+    .rp-stat > span,
+    .ir-stat > span
+  ) {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--sb-mobile-muted);
+  }
+
+  .app-layout .dashboard-content :is(
+    .stat-card,
+    .m-summary-card,
+    .la-stats > div,
+    .rp-stat,
+    .ir-stat
+  ) > strong {
+    font-size: 28px;
+    font-weight: 750;
+    line-height: 1.2;
+    color: var(--sb-mobile-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dashboard-content :is(
+    .stat-card,
+    .m-summary-card,
+    .la-stats > div,
+    .rp-stat,
+    .ir-stat
+  ) > small {
+    color: var(--sb-mobile-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* CONSISTENT INFORMATION PANELS */
+
+  .dashboard-content :is(
+    .sb-home-section,
+    .panel,
+    .m-results,
+    .la-workspace,
+    .citizen-report-form,
+    .hp-panel,
+    .rp-panel,
+    .ir-panel
+  ) {
+    min-width: 0;
+    border: 1px solid var(--sb-mobile-border);
+    border-radius: var(--sb-mobile-card-radius);
+    background: var(--sb-mobile-surface);
+    box-shadow: var(--sb-mobile-shadow);
+    padding: 18px 16px;
+  }
+
+  .dashboard-content :is(
+    .sb-home-section,
+    .panel-heading,
+    .m-results-heading,
+    .citizen-report-form,
+    .hp-panel-heading,
+    .rp-heading,
+    .ir-panel
+  ) h2 {
+    color: var(--sb-mobile-heading);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+
+  /* IOS INPUT ZOOM PROTECTION */
+
+  .dashboard-content input:not(
+    [type="checkbox"]
+  ):not([type="radio"]):not([type="range"]),
+  .dashboard-content textarea,
+  .dashboard-content select {
+    font-size: 16px;
+  }
+}
+
+/* SMALL MOBILE SCREEN */
+
+@media (max-width: 360px) {
+
+  .app-layout .dashboard-content {
+    padding-inline: 12px;
+  }
+
+  .app-layout {
+    --sb-mobile-padding: 16px;
+  }
+
+  .dashboard-content .sb-home-hero-content {
+    padding-inline: 16px;
+  }
+
+  .app-layout .dashboard-content :is(
+    .stat-card,
+    .m-summary-card,
+    .la-stats > div,
+    .rp-stat,
+    .ir-stat
+  ) {
+    padding: 12px;
+  }
+}

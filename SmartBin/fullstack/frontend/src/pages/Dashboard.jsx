@@ -3,6 +3,7 @@ import SmartBinUIIcon from '../components/SmartBinUIIcon';
 import ClusteringPanel from '../components/ClusteringPanel';
 import PublicClusteringSection from '../components/PublicClusteringSection';
 import MonitoringPage from './MonitoringPage';
+import HomePage from './HomePage';
 import HistoryPage from './HistoryPage';
 import ReportPage from './ReportPage';
 import CitizenReportPage from './CitizenReportPage';
@@ -13,6 +14,7 @@ import { getAllLatestBinsMonitoring } from '../services/monitoringService';
 import { getMonitoringFreshness } from '../utils/monitoringFreshness';
 
 const menuItems = [
+  { icon: 'home', label: 'Home' },
   { icon: '▦', label: 'Dashboard' },
   { icon: '▤', label: 'Monitoring' },
   { icon: '▥', label: 'Riwayat Data' },
@@ -47,7 +49,18 @@ function formatTime(value) {
   })} WIB`;
 }
 
-function Dashboard({ profile, onLogin, onLogout }) {
+const menuRoutes = {
+  Home: '#home',
+  Dashboard: '#dashboard',
+  Monitoring: '#monitoring',
+  'Analisis Lokasi': '#lokasi',
+  'Lapor Masalah': '#lapor',
+  'Riwayat Data': '#riwayat',
+  'Laporan Monitoring': '#laporan-monitoring',
+  'Penanganan Laporan': '#penanganan',
+};
+
+function Dashboard({ route, profile, onLogin, onLogout }) {
 
   const canHandleReports = [
     'admin', 'petugas', 'pengelola'
@@ -77,6 +90,7 @@ function Dashboard({ profile, onLogin, onLogout }) {
       'Laporan Monitoring',
     ],
     publik: [
+      'Home',
       'Dashboard',
       'Monitoring',
       'Analisis Lokasi',
@@ -95,25 +109,80 @@ function Dashboard({ profile, onLogin, onLogout }) {
       : []),
   ];
 
-  const [requestedMenu, setActiveMenu] = useState(
-    () => window.location.hash === '#lapor'
-      ? 'Lapor Masalah'
-      : 'Dashboard'
+  const defaultMenu = canHandleReports
+    ? 'Dashboard'
+    : 'Home';
+
+  const requestedMenu = Object.keys(menuRoutes).find(
+    menu => menuRoutes[menu] === route
   );
 
-  useEffect(() => {
-    function handleReportNavigation() {
-      if (window.location.hash === '#lapor') {
-        setActiveMenu('Lapor Masalah');
-      }
-    }
-
-    window.addEventListener('hashchange', handleReportNavigation);
-    return () => window.removeEventListener('hashchange', handleReportNavigation);
-  }, []);
   const activeMenu = visibleMenuItems.some(
     item => item.label === requestedMenu
-  ) ? requestedMenu : 'Dashboard';
+  ) ? requestedMenu : defaultMenu;
+
+  const activeRoute = menuRoutes[activeMenu];
+
+  function setActiveMenu(menu) {
+    if (!visibleMenuItems.some(item => item.label === menu)) {
+      return;
+    }
+
+    const nextRoute = menuRoutes[menu];
+
+    if (nextRoute && window.location.hash !== nextRoute) {
+      window.location.assign(nextRoute);
+    }
+  }
+
+  useEffect(() => {
+    if (
+      window.location.hash === route
+      && route !== activeRoute
+    ) {
+      const nextUrl = new URL(window.location.href);
+
+      nextUrl.hash = activeRoute;
+
+      window.history.replaceState(
+        window.history.state,
+        '',
+        nextUrl
+      );
+
+      window.dispatchEvent(
+        new HashChangeEvent('hashchange')
+      );
+    }
+  }, [route, activeRoute]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      let element = document.querySelector(
+        '.dashboard-content'
+      );
+
+      while (element) {
+        const style = window.getComputedStyle(element);
+
+        if (/auto|scroll|overlay/.test(style.overflowY)) {
+          element.scrollTo({
+            top: 0,
+            behavior: 'instant',
+          });
+        }
+
+        element = element.parentElement;
+      }
+
+      window.scrollTo({
+        top: 0,
+        behavior: 'instant',
+      });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [activeMenu]);
 
   const [showAllBins, setShowAllBins] = useState(false);
   const [showAiTesting, setShowAiTesting] = useState(false);
@@ -189,7 +258,15 @@ function Dashboard({ profile, onLogin, onLogout }) {
     <div className="app-layout">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-icon"><SmartBinUIIcon name="recycle" size={30} /></div>
+          <div className="brand-icon">
+            <img
+              className="sb-brand-logo"
+              src="/smartbin-logo.webp"
+              alt=""
+              width={42}
+              height={42}
+            />
+          </div>
           <div>
             <h2>SmartBin</h2>
             <span>IoT Monitoring System</span>
@@ -208,7 +285,22 @@ function Dashboard({ profile, onLogin, onLogout }) {
               }`}
               onClick={() => setActiveMenu(item.label)}
             >
-              <span className="nav-icon"><SidebarMenuIcon name={item.label} /></span>
+              <span className="nav-icon">{item.label === 'Home' ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+                  <path d="M9 21v-8h6v8" />
+                </svg>
+              ) : (
+                <SidebarMenuIcon name={item.label} />
+              )}</span>
               {item.label}
             </button>
           ))}
@@ -216,10 +308,18 @@ function Dashboard({ profile, onLogin, onLogout }) {
 
       </aside>
 
-      <nav className="mobile-bottom-nav" aria-label="Navigasi utama mobile">
+      <nav
+        className="mobile-bottom-nav"
+        aria-label="Navigasi utama mobile"
+        style={{
+          gridTemplateColumns:
+            `repeat(${visibleMenuItems.length}, minmax(0, 1fr))`,
+        }}
+      >
         {visibleMenuItems.map((item) => {
           const shortLabels = {
-            Dashboard: 'Beranda',
+            Home: 'Home',
+            Dashboard: profile ? 'Beranda' : 'Dashboard',
             Monitoring: 'Monitor',
             'Riwayat Data': 'Riwayat',
             'Analisis Lokasi': 'Lokasi',
@@ -241,7 +341,22 @@ function Dashboard({ profile, onLogin, onLogout }) {
               onClick={() => setActiveMenu(item.label)}
             >
               <span className="mobile-nav-icon">
+                {item.label === 'Home' ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+                  <path d="M9 21v-8h6v8" />
+                </svg>
+              ) : (
                 <SidebarMenuIcon name={item.label} />
+              )}
               </span>
               <span className="mobile-nav-label">
                 {shortLabels[item.label] || item.label}
@@ -253,7 +368,23 @@ function Dashboard({ profile, onLogin, onLogout }) {
 
       <div className="main-area">
         <div className="topbar">
-          <span>SmartBin / {activeMenu}</span>
+          <span className="sb-desktop-breadcrumb">
+            SmartBin / {activeMenu}
+          </span>
+
+          <div className="sb-mobile-brand">
+            <img
+              src="/smartbin-logo.webp"
+              alt=""
+              width={32}
+              height={32}
+            />
+
+            <div className="sb-mobile-brand-text">
+              <strong>SmartBin</strong>
+              <small>{activeMenu}</small>
+            </div>
+          </div>
 
           <div className="admin-profile">
               <span className="admin-avatar">
@@ -303,7 +434,9 @@ function Dashboard({ profile, onLogin, onLogout }) {
         </div>
 
         <main className="dashboard-content">
-          {activeMenu === 'Dashboard' ? (
+          {activeMenu === 'Home' ? (
+            <HomePage onNavigate={setActiveMenu} />
+          ) : activeMenu === 'Dashboard' ? (
             <>
           <div className="page-heading">
             <div>
