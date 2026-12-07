@@ -40,6 +40,24 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# SMARTBIN - Allow the exact Vercel deployment hostname.
+# Preserve configured production and development hosts.
+if os.getenv("VERCEL") == "1":
+    vercel_host = os.getenv("VERCEL_URL", "").strip().lower()
+
+    if (
+        vercel_host.startswith("smartbin-backend-")
+        and vercel_host.endswith("-smart-bin2.vercel.app")
+        and all(
+            char in "abcdefghijklmnopqrstuvwxyz0123456789-."
+            for char in vercel_host
+        )
+        and vercel_host.count(".") == 2
+        and vercel_host not in ALLOWED_HOSTS
+    ):
+        ALLOWED_HOSTS.append(vercel_host)
+
+
 
 # Application definition
 
