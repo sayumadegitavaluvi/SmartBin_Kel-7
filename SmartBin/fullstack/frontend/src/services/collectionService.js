@@ -112,7 +112,7 @@ async function collectionRequest(
   const response = await safeFetch(path, {
     ...options,
     cache: 'no-store',
-    credentials: 'omit',
+    credentials: 'same-origin',
     headers: {
       ...options.headers,
       Authorization: `Bearer ${session.access_token}`,

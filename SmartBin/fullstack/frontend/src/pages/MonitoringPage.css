@@ -386,3 +386,35 @@
     max-height: 110px;
   }
 }
+
+
+/* SMARTBIN S7 - CONTENT WIDTH RESPONSIVE */
+
+.m-page,
+.m-results,
+.m-card-grid {
+  min-width: 0;
+}
+
+.m-card-grid {
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+
+.m-bin-card {
+  container-name: monitoring-card;
+  container-type: inline-size;
+}
+
+.m-bin-heading {
+  flex-wrap: wrap;
+}
+
+.m-toolbar input {
+  min-width: min(100%, 200px);
+}
+
+.m-filter {
+  max-width: 100%;
+  flex-wrap: wrap;
+}

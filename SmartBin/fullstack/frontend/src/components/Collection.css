@@ -382,3 +382,57 @@
 .sb-collection-recovery .sb-collection-actions {
   margin-top: 2px;
 }
+
+
+/* SMARTBIN S7 - CONTENT WIDTH RESPONSIVE */
+
+.sb-collection-details dt,
+.sb-collection-details dd {
+  overflow-wrap: anywhere;
+}
+
+.sb-collection-form > * {
+  min-width: 0;
+}
+
+.sb-collection-actions > button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@container monitoring-card (max-width: 340px) {
+  .sb-collection-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .sb-collection-form {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .sb-collection-actions {
+    flex-direction: column-reverse;
+  }
+
+  .sb-collection-cancel,
+  .sb-collection-submit {
+    flex: none;
+    width: 100%;
+  }
+}
+
+@container monitoring-card (max-width: 230px) {
+  .sb-collection-form {
+    padding: 10px;
+  }
+
+  .sb-collection-heading h3 {
+    font-size: 14px;
+  }
+
+  .sb-collection-details {
+    padding: 9px;
+  }
+}
