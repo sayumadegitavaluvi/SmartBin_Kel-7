@@ -12,3 +12,5 @@ Seluruh dokumentasi video meeting SmartBin disimpan pada Google Drive berikut:
 * MEET-004
 * MEET-005
 * MEET-006
+* MEET-007
+* MEET-008
