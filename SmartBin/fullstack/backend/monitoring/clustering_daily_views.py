@@ -72,7 +72,7 @@ def clustering_daily_preview(request):
                 timezone="Asia/Jakarta",
                 n_clusters=3,
                 toleransi_interval_menit=15,
-                minimal_durasi_valid_jam=12,
+                minimal_durasi_valid_jam=0.0,
             )
 
             records = (

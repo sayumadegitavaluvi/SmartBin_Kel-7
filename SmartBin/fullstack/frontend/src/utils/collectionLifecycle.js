@@ -416,3 +416,14 @@ export function pruneCollectionStates(
 
   return true;
 }
+
+
+export function canConfirmCollection(bin, role) {
+  return (
+    role === 'petugas' &&
+    Number.isSafeInteger(bin?.id_tong) &&
+    bin.id_tong > 0 &&
+    bin.jenis_tong === 'fisik' &&
+    bin.status_aktif === true
+  );
+}

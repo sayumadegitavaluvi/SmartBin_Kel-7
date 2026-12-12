@@ -1,10 +1,36 @@
 import './LoginPage.css';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   loginInternal,
-  logoutInternal,
+  getInternalSession,
   getInternalProfile,
 } from '../services/authService';
+import { isCollectionActor } from '../utils/collectionLifecycle.js';
+
+
+function getLoginActor(session) {
+  const userId = session?.user?.id;
+
+  if (
+    !isCollectionActor(userId) ||
+    typeof session?.access_token !== 'string' ||
+    !session.access_token.trim()
+  ) {
+    return null;
+  }
+
+  return userId.toLowerCase();
+}
+
+function matchesLoginProfile(profile, actor) {
+  return (
+    actor !== null &&
+    profile?.authenticated === true &&
+    isCollectionActor(profile.user_id) &&
+    profile.user_id.toLowerCase() === actor
+  );
+}
+
 
 function LoginPage({ onLoginSuccess, onBack }) {
   const [email, setEmail] = useState('');
@@ -12,10 +38,49 @@ function LoginPage({ onLoginSuccess, onBack }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const submission = useRef({
+    active: false,
+    busy: false,
+    generation: 0,
+  });
+
+  useEffect(() => {
+    const lifecycle = submission.current;
+
+    lifecycle.active = true;
+    lifecycle.busy = false;
+    lifecycle.generation += 1;
+
+    return () => {
+      lifecycle.active = false;
+      lifecycle.busy = false;
+      lifecycle.generation += 1;
+    };
+  }, []);
+
   async function handleSubmit(event) {
     event.preventDefault();
 
-    if (loading) return;
+    const lifecycle = submission.current;
+
+    if (
+      loading ||
+      lifecycle.busy ||
+      !lifecycle.active
+    ) {
+      return;
+    }
+
+    lifecycle.busy = true;
+
+    const generation = ++lifecycle.generation;
+
+    function isCurrent() {
+      return (
+        lifecycle.active &&
+        lifecycle.generation === generation
+      );
+    }
 
     setError('');
     setLoading(true);
@@ -24,31 +89,95 @@ function LoginPage({ onLoginSuccess, onBack }) {
       const cleanEmail = email.trim();
 
       if (!cleanEmail || !password) {
-        throw new Error('Email dan password wajib diisi.');
+        throw new Error(
+          'Email dan password wajib diisi.'
+        );
       }
 
-      await loginInternal(cleanEmail, password);
+      const loginResult = await loginInternal(
+        cleanEmail,
+        password
+      );
+
+      if (!isCurrent()) return;
+
+      const actor = getLoginActor(
+        loginResult?.session
+      );
+
+      if (!actor) {
+        throw new Error(
+          'Sesi login tidak dapat diverifikasi. Silakan coba kembali.'
+        );
+      }
+
+      const before = await getInternalSession();
+
+      if (!isCurrent()) return;
+
+      if (getLoginActor(before) !== actor) {
+        throw new Error(
+          'Sesi pengguna telah berubah. Silakan masuk kembali.'
+        );
+      }
 
       const profile = await getInternalProfile();
 
-      if (typeof onLoginSuccess === 'function') {
-        onLoginSuccess(profile);
+      if (!isCurrent()) return;
+
+      const after = await getInternalSession();
+
+      if (!isCurrent()) return;
+
+      if (
+        getLoginActor(after) !== actor ||
+        !matchesLoginProfile(profile, actor)
+      ) {
+        throw new Error(
+          'Identitas akun tidak dapat diverifikasi. Silakan masuk kembali.'
+        );
+      }
+
+      if (typeof onLoginSuccess !== 'function') {
+        throw new Error(
+          'Proses masuk belum dapat diselesaikan. Silakan coba kembali.'
+        );
+      }
+
+      const accepted = await onLoginSuccess(
+        profile
+      );
+
+      if (!isCurrent()) return;
+
+      if (accepted !== true) {
+        throw new Error(
+          'Verifikasi sesi belum berhasil. Silakan masuk kembali.'
+        );
       }
 
       setPassword('');
+
     } catch (err) {
-      try {
-        await logoutInternal();
-      } catch {
-        // Jangan menimpa pesan kesalahan utama.
-      }
+
+      if (!isCurrent()) return;
+
+      // Do not automatically sign out on login failure.
+      // The current session may belong to another operation
+      // or a different account.
 
       setError(
-        err.message ||
-        'Login gagal. Silakan periksa kembali akun Anda.'
+        err instanceof Error && err.message
+          ? err.message
+          : 'Login gagal. Silakan periksa kembali akun Anda.'
       );
+
     } finally {
-      setLoading(false);
+
+      if (isCurrent()) {
+        lifecycle.busy = false;
+        setLoading(false);
+      }
     }
   }
 

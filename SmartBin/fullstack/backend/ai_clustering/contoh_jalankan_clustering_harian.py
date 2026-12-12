@@ -22,9 +22,8 @@ hasil = clustering_harian(
     fill_col="tingkat_kepenuhan",
     timezone="Asia/Jakarta",
     n_clusters=3,
-    interval_sensor_menit=5,
     toleransi_interval_menit=15,
-    minimal_durasi_valid_jam=12,
+    minimal_durasi_valid_jam=0.0,
 )
 
 nama_output = f"hasil_clustering_{TANGGAL_ANALISIS}.csv"

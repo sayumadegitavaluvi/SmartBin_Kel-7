@@ -1,5 +1,6 @@
 """Waste collection service for SmartBin Sprint 7."""
 
+from datetime import date
 from uuid import UUID
 
 from django.db import (
@@ -29,6 +30,10 @@ class CollectionAlreadyConfirmed(Exception):
     pass
 
 
+class CollectionDateChanged(Exception):
+    pass
+
+
 class CollectionStorageError(Exception):
     pass
 
@@ -46,14 +51,16 @@ def validate_collection_actor(user_id):
 
 
 def validate_collection_payload(payload):
-    """Accept only bin identity and optional note."""
+    """Validate bin identity, note and expected date."""
 
     if not isinstance(payload, dict):
         raise InvalidCollectionPayload(
             "Data konfirmasi harus berupa objek JSON."
         )
 
-    if set(payload) - {"id_tong", "catatan"}:
+    if set(payload) - {
+        "id_tong", "catatan", "expected_collection_date"
+    }:
         raise InvalidCollectionPayload(
             "Terdapat parameter yang tidak didukung."
         )
@@ -84,7 +91,26 @@ def validate_collection_payload(payload):
 
         note = note.strip() or None
 
-    return bin_id, note
+    expected_date = None
+
+    if "expected_collection_date" in payload:
+        raw_date = payload["expected_collection_date"]
+
+        try:
+            if not isinstance(raw_date, str):
+                raise ValueError
+
+            expected_date = date.fromisoformat(raw_date)
+
+            if expected_date.isoformat() != raw_date:
+                raise ValueError
+
+        except ValueError:
+            raise InvalidCollectionPayload(
+                "Tanggal pengangkutan tidak valid."
+            ) from None
+
+    return bin_id, note, expected_date
 
 
 def confirm_collection(user_id, payload):
@@ -92,7 +118,7 @@ def confirm_collection(user_id, payload):
 
     actor_id = validate_collection_actor(user_id)
 
-    bin_id, note = validate_collection_payload(
+    bin_id, note, expected_date = validate_collection_payload(
         payload
     )
 
@@ -143,6 +169,28 @@ def confirm_collection(user_id, payload):
                         "Konfirmasi hanya tersedia "
                         "untuk tong fisik aktif."
                     )
+
+                # Validate the intended date using database time.
+                if expected_date is not None:
+                    cursor.execute("""
+                        SELECT
+                            (CURRENT_TIMESTAMP
+                                AT TIME ZONE 'Asia/Jakarta')::date,
+                            (clock_timestamp()
+                                AT TIME ZONE 'Asia/Jakarta')::date
+                    """)
+
+                    transaction_date, actual_date = cursor.fetchone()
+
+                    if (
+                        expected_date != transaction_date
+                        or expected_date != actual_date
+                    ):
+                        raise CollectionDateChanged(
+                            "Tanggal pengangkutan telah berubah. "
+                            "Silakan muat ulang halaman dan "
+                            "lakukan konfirmasi kembali."
+                        )
 
                 cursor.execute("""
                     INSERT INTO
@@ -202,6 +250,29 @@ def confirm_collection(user_id, payload):
                 }
 
     except DatabaseError as exc:
+
+        cause = exc.__cause__
+
+        sqlstate = getattr(
+            cause, "sqlstate", None
+        )
+
+        constraint_name = getattr(
+            getattr(cause, "diag", None),
+            "constraint_name",
+            None,
+        )
+
+        if (
+            sqlstate == "23514"
+            and constraint_name
+                == "smartbin_collection_current_date"
+        ):
+            raise CollectionDateChanged(
+                "Tanggal pengangkutan telah berubah. "
+                "Silakan muat ulang halaman dan "
+                "lakukan konfirmasi kembali."
+            ) from exc
 
         raise CollectionStorageError(
             "Konfirmasi pengangkutan sementara "

@@ -48,8 +48,32 @@ from .collection_views import (
     collection_history,
 )
 
+from .notification_views import (
+    collection_notifications,
+    collection_notification_read,
+    collection_notifications_read_all,
+)
+
 
 urlpatterns = [
+    path(
+        "notifications/collections/read/",
+        collection_notification_read,
+        name="collection-notification-read",
+    ),
+
+    path(
+        "notifications/collections/read-all/",
+        collection_notifications_read_all,
+        name="collection-notifications-read-all",
+    ),
+
+    path(
+        "notifications/collections/",
+        collection_notifications,
+        name="collection-notifications",
+    ),
+
     path(
         "collections/confirm/",
         collection_confirm,

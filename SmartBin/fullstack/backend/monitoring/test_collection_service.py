@@ -1,6 +1,7 @@
 """Isolated tests for SmartBin collection services."""
 
 from datetime import date, datetime, timezone
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 from uuid import UUID
 
@@ -41,7 +42,7 @@ class CollectionValidationTests(SimpleTestCase):
             service.validate_collection_payload(
                 {"id_tong": 1}
             ),
-            (1, None),
+            (1, None, None),
         )
 
     def test_invalid_payload_type(self):
@@ -91,7 +92,7 @@ class CollectionValidationTests(SimpleTestCase):
                 "id_tong": 1,
                 "catatan": "  selesai  ",
             }),
-            (1, "selesai"),
+            (1, "selesai", None),
         )
 
     def test_empty_note(self):
@@ -100,7 +101,7 @@ class CollectionValidationTests(SimpleTestCase):
                 "id_tong": 1,
                 "catatan": "   ",
             }),
-            (1, None),
+            (1, None, None),
         )
 
     def test_invalid_note(self):
@@ -294,6 +295,108 @@ class CollectionServiceTests(SimpleTestCase):
                 ACTOR, {"id_tong": 1}
             )
 
+    def test_date_guard_error_mapping(self):
+
+        scenarios = (
+            (
+                "23514",
+                "smartbin_collection_current_date",
+                service.CollectionDateChanged,
+            ),
+            (
+                "23514",
+                "konfirmasi_pengangkutan_catatan_check",
+                service.CollectionStorageError,
+            ),
+            (
+                "23505",
+                "smartbin_collection_current_date",
+                service.CollectionStorageError,
+            ),
+            (
+                "23514",
+                None,
+                service.CollectionStorageError,
+            ),
+        )
+
+        for sqlstate, constraint, expected in scenarios:
+
+            with self.subTest(
+                sqlstate=sqlstate,
+                constraint=constraint,
+            ):
+
+                driver_error = Exception(
+                    "Sensitive internal database detail"
+                )
+
+                driver_error.sqlstate = sqlstate
+                driver_error.diag = SimpleNamespace(
+                    constraint_name=constraint
+                )
+
+                database_error = DatabaseError(
+                    "Database write failed"
+                )
+
+                database_error.__cause__ = driver_error
+
+                self.cursor.reset_mock()
+
+                self.cursor.fetchall.return_value = [
+                    ("petugas",)
+                ]
+
+                self.cursor.fetchone.return_value = (
+                    1, "SB-F001", "fisik", True
+                )
+
+                self.cursor.execute.side_effect = [
+                    None,
+                    None,
+                    database_error,
+                ]
+
+                with self.assertRaises(expected) as ctx:
+
+                    service.confirm_collection(
+                        ACTOR,
+                        {"id_tong": 1},
+                    )
+
+                self.assertNotIn(
+                    "Sensitive internal database detail",
+                    str(ctx.exception),
+                )
+
+                self.assertEqual(
+                    self.cursor.execute.call_count,
+                    3,
+                )
+
+    def test_date_guard_without_driver_cause(self):
+
+        self.cursor.fetchone.return_value = (
+            1, "SB-F001", "fisik", True
+        )
+
+        self.cursor.execute.side_effect = [
+            None,
+            None,
+            DatabaseError("Database write failed"),
+        ]
+
+        with self.assertRaises(
+            service.CollectionStorageError
+        ):
+
+            service.confirm_collection(
+                ACTOR,
+                {"id_tong": 1},
+            )
+
+
     def test_history_scope(self):
 
         row = (
@@ -416,3 +519,148 @@ class CollectionServiceTests(SimpleTestCase):
             service.CollectionStorageError
         ):
             service.list_collection_history(ACTOR)
+
+
+class CollectionExpectedDateTests(SimpleTestCase):
+
+    setUp = CollectionServiceTests.setUp
+    confirmation_row = CollectionServiceTests.confirmation_row
+
+    def test_expected_date_valid(self):
+        self.assertEqual(
+            service.validate_collection_payload({
+                "id_tong": 1,
+                "expected_collection_date": DAY.isoformat(),
+            }),
+            (1, None, DAY),
+        )
+
+    def test_expected_date_invalid(self):
+        for value in (
+            None, True, 123, "", [],
+            "2026-02-30",
+            "2026-12-7",
+            "20261207",
+            "2026-12-07T00:00:00",
+        ):
+            with self.subTest(value=value):
+                with self.assertRaises(
+                    service.InvalidCollectionPayload
+                ):
+                    service.validate_collection_payload({
+                        "id_tong": 1,
+                        "expected_collection_date": value,
+                    })
+
+    def test_matching_expected_date(self):
+        self.cursor.fetchone.side_effect = [
+            (1, "SB-F001", "fisik", True),
+            (DAY, DAY),
+            self.confirmation_row(),
+        ]
+
+        result = service.confirm_collection(
+            ACTOR,
+            {
+                "id_tong": 1,
+                "expected_collection_date": DAY.isoformat(),
+            },
+        )
+
+        self.assertEqual(
+            result["confirmation"]["tanggal_pengangkutan"],
+            DAY.isoformat(),
+        )
+
+        self.assertEqual(
+            self.cursor.execute.call_count, 4
+        )
+
+    def test_mismatched_expected_date_no_insert(self):
+        for value in ("2026-12-06", "2026-12-08"):
+            with self.subTest(value=value):
+                self.cursor.reset_mock()
+
+                self.cursor.fetchone.side_effect = [
+                    (1, "SB-F001", "fisik", True),
+                    (DAY, DAY),
+                ]
+
+                with self.assertRaises(
+                    service.CollectionDateChanged
+                ):
+                    service.confirm_collection(
+                        ACTOR,
+                        {
+                            "id_tong": 1,
+                            "expected_collection_date": value,
+                        },
+                    )
+
+                self.assertEqual(
+                    self.cursor.execute.call_count, 3
+                )
+
+                for call in self.cursor.execute.call_args_list:
+                    self.assertNotIn(
+                        "INSERT INTO", call.args[0]
+                    )
+
+    def test_transaction_crossing_midnight(self):
+        self.cursor.fetchone.side_effect = [
+            (1, "SB-F001", "fisik", True),
+            (DAY, date(2026, 12, 8)),
+        ]
+
+        with self.assertRaises(
+            service.CollectionDateChanged
+        ):
+            service.confirm_collection(
+                ACTOR,
+                {
+                    "id_tong": 1,
+                    "expected_collection_date": DAY.isoformat(),
+                },
+            )
+
+        self.assertEqual(
+            self.cursor.execute.call_count, 3
+        )
+
+    def test_duplicate_with_matching_date(self):
+        self.cursor.fetchone.side_effect = [
+            (1, "SB-F001", "fisik", True),
+            (DAY, DAY),
+            None,
+        ]
+
+        with self.assertRaises(
+            service.CollectionAlreadyConfirmed
+        ):
+            service.confirm_collection(
+                ACTOR,
+                {
+                    "id_tong": 1,
+                    "expected_collection_date": DAY.isoformat(),
+                },
+            )
+
+    def test_non_petugas_with_expected_date(self):
+        self.cursor.fetchall.return_value = [
+            ("pengelola",)
+        ]
+
+        with self.assertRaises(
+            service.CollectionAccessDenied
+        ):
+            service.confirm_collection(
+                ACTOR,
+                {
+                    "id_tong": 1,
+                    "expected_collection_date": DAY.isoformat(),
+                },
+            )
+
+        self.assertEqual(
+            self.cursor.execute.call_count, 1
+        )

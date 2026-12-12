@@ -26,6 +26,7 @@ from .collection_service import (
     CollectionBinNotFound,
     CollectionBinNotEligible,
     CollectionAlreadyConfirmed,
+    CollectionDateChanged,
     CollectionStorageError,
 )
 
@@ -92,6 +93,16 @@ def collection_confirm(request):
             {
                 "detail": str(exc),
                 "code": "collection_already_confirmed",
+            },
+            status=409,
+        )
+
+    except CollectionDateChanged as exc:
+
+        response = Response(
+            {
+                "detail": str(exc),
+                "code": "collection_date_changed",
             },
             status=409,
         )

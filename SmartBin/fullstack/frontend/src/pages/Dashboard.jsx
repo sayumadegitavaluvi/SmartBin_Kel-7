@@ -1,3 +1,4 @@
+import CollectionNotificationBell from '../components/CollectionNotificationBell.jsx';
 import SidebarMenuIcon from '../components/SidebarMenuIcon';
 import SmartBinUIIcon from '../components/SmartBinUIIcon';
 import ClusteringPanel from '../components/ClusteringPanel';
@@ -394,6 +395,10 @@ function Dashboard({ route, profile, onLogin, onLogout }) {
           </div>
 
           <div className="admin-profile">
+              <CollectionNotificationBell
+                userId={profile?.user_id}
+                role={profile?.internal_role}
+              />
               <span className="admin-avatar">
                 {profile?.internal_role === 'admin'
                     ? 'A'

@@ -153,6 +153,7 @@ class CollectionEndpointTests(SimpleTestCase):
             (service.CollectionBinNotFound, 404),
             (service.CollectionBinNotEligible, 409),
             (service.CollectionAlreadyConfirmed, 409),
+            (service.CollectionDateChanged, 409),
             (service.CollectionStorageError, 503),
         )
 
@@ -177,6 +178,73 @@ class CollectionEndpointTests(SimpleTestCase):
                         "no-store",
                         response["Cache-Control"],
                     )
+
+    def test_date_guard_conflict_response(self):
+
+        message = (
+            "Tanggal pengangkutan telah berubah. "
+            "Silakan muat ulang halaman dan "
+            "lakukan konfirmasi kembali."
+        )
+
+        with patch.object(
+            views,
+            "confirm_collection",
+            side_effect=service.CollectionDateChanged(
+                message
+            ),
+        ):
+
+            response = self.confirm()
+
+        self.assertEqual(
+            response.status_code, 409
+        )
+
+        self.assertEqual(
+            response.data,
+            {
+                "detail": message,
+                "code": "collection_date_changed",
+            },
+        )
+
+        self.assertIn(
+            "no-store",
+            response["Cache-Control"],
+        )
+
+    def test_confirmation_storage_error_is_sanitized(self):
+
+        with patch.object(
+            views,
+            "confirm_collection",
+            side_effect=service.CollectionStorageError(
+                "Sensitive internal database detail"
+            ),
+        ):
+
+            response = self.confirm()
+
+        self.assertEqual(
+            response.status_code, 503
+        )
+
+        self.assertNotIn(
+            "Sensitive internal database detail",
+            str(response.data),
+        )
+
+        self.assertNotIn(
+            "collection_date_changed",
+            str(response.data),
+        )
+
+        self.assertIn(
+            "no-store",
+            response["Cache-Control"],
+        )
+
 
     def test_confirm_query_rejected(self):
 

@@ -12,6 +12,7 @@ import {
 } from '../services/collectionService.js';
 
 import {
+  canConfirmCollection,
   getCollectionDate,
   isCollectionActor,
   getCollectionStateKey,
@@ -23,15 +24,7 @@ import {
 } from '../utils/collectionLifecycle.js';
 
 
-export function canConfirmCollection(bin, role) {
-  return (
-    role === 'petugas' &&
-    Number.isSafeInteger(bin?.id_tong) &&
-    bin.id_tong > 0 &&
-    bin.jenis_tong === 'fisik' &&
-    bin.status_aktif === true
-  );
-}
+
 
 
 
@@ -298,7 +291,8 @@ function CollectionConfirmationForm({
       const result = await confirmCollection(
         binId,
         note,
-        actor
+        actor,
+        requestDate
       );
 
       const record = result.confirmation;
@@ -342,6 +336,24 @@ function CollectionConfirmationForm({
       );
 
       if (
+        requestError?.status === 409 &&
+        requestError?.code === 'collection_date_changed'
+      ) {
+        clearCollectionState(
+          actor,
+          binId,
+          requestDate
+        );
+
+        setAgreed(false);
+        setOpen(false);
+        setNote('');
+
+        setError(
+          'Tanggal pengangkutan telah berubah. Silakan muat ulang halaman dan lakukan konfirmasi kembali.'
+        );
+
+      } else if (
         requestError?.code ===
         'collection_already_confirmed'
       ) {
@@ -827,9 +839,9 @@ export default function CollectionConfirmation(props) {
     return null;
   }
 
-  const nowMs = Number.isFinite(props.nowMs)
-    ? props.nowMs
-    : Date.now();
+  const nowMs = props.nowMs;
+
+  if (!Number.isFinite(nowMs)) return null;
 
   const date = getCollectionDate(nowMs);
 

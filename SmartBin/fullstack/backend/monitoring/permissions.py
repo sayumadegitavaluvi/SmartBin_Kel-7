@@ -43,3 +43,14 @@ class IsSmartBinInternal(SmartBinRolePermission):
         "petugas",
         "pengelola",
     })
+
+
+class IsSmartBinNotificationRecipient(
+    SmartBinRolePermission,
+):
+    """Allow operational collection notification recipients."""
+
+    allowed_roles = frozenset({
+        "petugas",
+        "pengelola",
+    })

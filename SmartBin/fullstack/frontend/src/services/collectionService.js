@@ -129,10 +129,15 @@ async function collectionRequest(
         : '';
 
     throw new CollectionRequestError(
-      getCollectionMessage(
-        response.status,
-        code,
-        context
+      (
+        response.status === 409 &&
+        code === 'collection_date_changed'
+          ? 'Tanggal pengangkutan telah berubah. Silakan muat ulang halaman dan lakukan konfirmasi kembali.'
+          : getCollectionMessage(
+              response.status,
+              code,
+              context
+            )
       ),
       response.status,
       code
@@ -145,7 +150,8 @@ async function collectionRequest(
 export async function confirmCollection(
   idTong,
   catatan = '',
-  expectedUserId
+  expectedUserId,
+  expectedCollectionDate
 ) {
   validateExpectedActor(expectedUserId);
 
@@ -172,8 +178,27 @@ export async function confirmCollection(
     );
   }
 
+  const validDate =
+    typeof expectedCollectionDate === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(expectedCollectionDate) &&
+    !expectedCollectionDate.startsWith('0000-') &&
+    Number.isFinite(
+      Date.parse(`${expectedCollectionDate}T00:00:00Z`)
+    ) &&
+    new Date(`${expectedCollectionDate}T00:00:00Z`)
+      .toISOString().slice(0, 10) === expectedCollectionDate;
+
+  if (!validDate) {
+    throw new CollectionRequestError(
+      'Tanggal pengangkutan tidak valid.',
+      400,
+      'invalid_collection_date'
+    );
+  }
+
   const payload = {
     id_tong: idTong,
+    expected_collection_date: expectedCollectionDate,
   };
 
   const note = catatan.trim();
@@ -200,6 +225,8 @@ export async function confirmCollection(
     typeof result.confirmation !== 'object' ||
     Array.isArray(result.confirmation) ||
     result.confirmation.id_tong !== idTong ||
+    result.confirmation.tanggal_pengangkutan !==
+      expectedCollectionDate ||
     !Number.isSafeInteger(
       result.confirmation.id_konfirmasi
     ) ||
