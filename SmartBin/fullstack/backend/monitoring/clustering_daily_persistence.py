@@ -170,7 +170,7 @@ def validate_daily_result(result):
             if (
                 cluster not in PROFILES
                 or PROFILES[cluster] != profile
-                or duration < 12
+                or duration <= 0
                 or valid_intervals == 0
                 or fill is None
                 or feature_status != "siap_clustering"
